@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 MM2 VALUES — Trading Assistant
-Source: Supreme Values — MM2 Pets
-API key is NOT required.
+Source: MM2Values.com — Pets
 """
 
-import json
+import os
 import re
+import json
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,8 +21,9 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 CACHE_FILE = BASE_DIR / "mm2_cache.json"
 
-SOURCE_URL = "https://supremevalues.com/mm2/pets"
-PORT = int(__import__("os").environ.get("PORT", "5000"))
+SOURCE_URL = "https://www.mm2values.com/?p=pets"
+SOURCE_NAME = "MM2Values.com"
+PORT = int(os.environ.get("PORT", "5000"))
 
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="")
 
@@ -31,7 +32,7 @@ lock = threading.Lock()
 cache = {
     "items": [],
     "updated": None,
-    "source": "Supreme Values"
+    "source": SOURCE_NAME
 }
 
 status = {
@@ -49,7 +50,7 @@ def load_cache():
 
         if isinstance(data, dict) and isinstance(data.get("items"), list):
             with lock:
-                cache = data
+                cache.update(data)
 
     except Exception:
         pass
@@ -60,22 +61,21 @@ def save_cache():
         data = dict(cache)
 
     temp = CACHE_FILE.with_suffix(".tmp")
-
     temp.write_text(
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
-
     temp.replace(CACHE_FILE)
 
 
 def get_image(img):
-    if not img:
+    if img is None:
         return ""
 
     url = (
         img.get("data-src")
         or img.get("data-lazy-src")
+        or img.get("data-original")
         or img.get("src")
         or ""
     )
@@ -83,7 +83,7 @@ def get_image(img):
     if url.startswith("//"):
         url = "https:" + url
 
-    if url.startswith("/"):
+    if url:
         url = urljoin(SOURCE_URL, url)
 
     if not url.startswith("https://"):
@@ -92,20 +92,18 @@ def get_image(img):
     return url
 
 
-def get_item_container(img):
+def find_card(img):
     node = img
 
-    for _ in range(10):
+    for _ in range(12):
         if node is None:
             break
 
         text = node.get_text(" ", strip=True)
 
         if (
-            "Value" in text
-            and "Demand" in text
-            and "Rarity" in text
-            and len(text) < 1800
+            re.search(r"\bValue\s*:", text, re.I)
+            and len(text) < 1200
         ):
             return node
 
@@ -114,118 +112,152 @@ def get_item_container(img):
     return None
 
 
-def extract_number(pattern, text):
-    match = re.search(pattern, text, re.IGNORECASE)
+def parse_number(pattern, text):
+    match = re.search(pattern, text, re.I)
 
     if not match:
         return None
 
     try:
         return float(match.group(1))
-    except (TypeError, ValueError):
+    except (ValueError, TypeError):
         return None
 
 
-def normalize_number(value):
-    if value is None:
-        return None
+def clean_name(raw_name, img):
+    name = re.sub(r"\s+", " ", raw_name).strip()
 
-    if value.is_integer():
-        return int(value)
+    name = re.sub(
+        r"^(?:TIER\s+\d+\s*)?",
+        "",
+        name,
+        flags=re.I
+    )
 
-    return value
-
-
-def parse_pet(img):
-    container = get_item_container(img)
-
-    if container is None:
-        return None
-
-    text = container.get_text(" ", strip=True)
+    name = re.sub(r"^Image\s*", "", name, flags=re.I)
+    name = name.strip(" -|:")
 
     alt = (img.get("alt") or "").strip()
 
-    name = ""
+    if not name or name.lower() == "image":
+        if alt and alt.lower() != "image":
+            name = alt
 
-    for link in container.find_all("a"):
-        link_name = link.get_text(" ", strip=True)
+    if name.lower().startswith("image "):
+        name = name[6:].strip()
 
-        if link_name and len(link_name) < 70:
-            name = link_name
-            break
+    if len(name) > 70:
+        return ""
 
-    if not name:
-        name = alt
+    return name
+
+
+def parse_pet(img):
+    card = find_card(img)
+
+    if card is None:
+        return None
+
+    text = card.get_text(" ", strip=True)
+
+    value_match = re.search(
+        r"\bValue\s*:\s*(.*?)(?=\s+Range\s*:|\s+Demand\s*:|$)",
+        text,
+        re.I
+    )
+
+    if not value_match:
+        return None
+
+    raw_name = text[:value_match.start()]
+    name = clean_name(raw_name, img)
 
     if not name:
         return None
 
-    value = extract_number(
-        r"Value\s*[-:]\s*([\d,]+(?:\.\d+)?)",
+    value_label = value_match.group(1).strip()
+
+    numeric_value = parse_number(
+        r"^\s*([\d,]+(?:\.\d+)?)",
+        value_label.replace(",", "")
+    )
+
+    if numeric_value is not None:
+        value_label = str(
+            int(numeric_value)
+            if numeric_value.is_integer()
+            else numeric_value
+        )
+
+    demand = parse_number(
+        r"\bDemand\s*:\s*([\d.]+)",
         text
     )
 
-    demand = extract_number(
-        r"Demand\s*[-:]\s*([\d.]+)",
+    rarity_score = parse_number(
+        r"\bRarity\s*:\s*([\d.]+)",
         text
-    )
-
-    rarity = extract_number(
-        r"Rarity\s*[-:]\s*([\d.]+)",
-        text
-    )
-
-    class_match = re.search(
-        r"Class\s*[-:]\s*([A-Za-z]+)",
-        text,
-        re.IGNORECASE
     )
 
     stability_match = re.search(
-        r"Stability\s*[-:]\s*([A-Za-z ]+?)(?:Demand|Rarity|Origin|Change|$)",
+        r"\bStability\s*:\s*([A-Za-z -]+)",
         text,
-        re.IGNORECASE
-    )
-
-    rarity_name = (
-        class_match.group(1).strip()
-        if class_match else "Pet"
+        re.I
     )
 
     stability = (
         stability_match.group(1).strip()
-        if stability_match else "Unknown"
+        if stability_match
+        else "Unknown"
     )
 
     image_url = get_image(img)
 
+    slug = re.sub(
+        r"[^a-z0-9]+",
+        "-",
+        name.casefold()
+    ).strip("-")
+
     return {
-        "id": name.casefold().replace(" ", "-"),
+        "id": slug,
         "name": name,
         "category": "Pets",
-        "rarity": rarity_name,
-        "rarity_score": normalize_number(rarity),
-        "value": normalize_number(value),
-        "demand": normalize_number(demand),
+        "rarity": "Pet",
+        "rarity_score": rarity_score,
+        "value": (
+            int(numeric_value)
+            if numeric_value is not None and numeric_value.is_integer()
+            else numeric_value
+        ),
+        "value_label": value_label,
+        "demand": demand,
         "trend": stability,
         "image": image_url,
         "is_currency": False,
-        "source": "Supreme Values"
+        "source": SOURCE_NAME
     }
 
 
 def fetch_pets():
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": (
+            "text/html,application/xhtml+xml,"
+            "application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+        ),
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://www.mm2values.com/"
+    }
+
     response = requests.get(
         SOURCE_URL,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
-            ),
-            "Accept-Language": "en-US,en;q=0.9"
-        },
-        timeout=30
+        headers=headers,
+        timeout=35
     )
 
     response.raise_for_status()
@@ -241,10 +273,7 @@ def fetch_pets():
         if not pet:
             continue
 
-        key = (
-            pet["name"].casefold(),
-            pet["value"]
-        )
+        key = pet["id"]
 
         if key in seen:
             continue
@@ -254,8 +283,8 @@ def fetch_pets():
 
     if not pets:
         raise RuntimeError(
-            "Не удалось найти карточки питомцев на странице Supreme Values. "
-            "Возможно, сайт изменил структуру или временно недоступен."
+            "Страница открылась, но карточки питомцев не найдены. "
+            "Возможно, сайт изменил HTML."
         )
 
     pets.sort(
@@ -275,7 +304,7 @@ def refresh_worker():
             status.update(
                 running=True,
                 progress=10,
-                message="Подключаемся к Supreme Values"
+                message="Подключаемся к источнику питомцев"
             )
 
         pets = fetch_pets()
@@ -291,7 +320,7 @@ def refresh_worker():
                 "updated": datetime.now(
                     timezone.utc
                 ).isoformat(timespec="seconds"),
-                "source": "Supreme Values"
+                "source": SOURCE_NAME
             })
 
         save_cache()
@@ -311,9 +340,6 @@ def refresh_worker():
                 message=f"Ошибка обновления: {error}"
             )
 
-    finally:
-        pass
-
 
 def start_refresh():
     with lock:
@@ -326,12 +352,11 @@ def start_refresh():
             message="Начинаем загрузку"
         )
 
-    thread = threading.Thread(
+    threading.Thread(
         target=refresh_worker,
         daemon=True
-    )
+    ).start()
 
-    thread.start()
     return True
 
 
