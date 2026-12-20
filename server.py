@@ -1,292 +1,337 @@
 
 # -*- coding: utf-8 -*-
-"""MM2 VALUES — Trading Assistant backend."""
+"""
+MM2 VALUES — Trading Assistant
+Source: Supreme Values — MM2 Pets
+API key is NOT required.
+"""
 
 import json
-import os
+import re
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin
 
 import requests
+from bs4 import BeautifulSoup
 from flask import Flask, jsonify, send_from_directory
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 CACHE_FILE = BASE_DIR / "mm2_cache.json"
-API_URL = "https://api.rblxvalue.com/v2/items"
-API_KEY = os.environ.get("MM2_API_KEY", "").strip()
-PORT = int(os.environ.get("PORT", "5000"))
+
+SOURCE_URL = "https://supremevalues.com/mm2/pets"
+PORT = int(__import__("os").environ.get("PORT", "5000"))
 
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="")
 
-_cache_lock = threading.Lock()
-_refresh_lock = threading.Lock()
+lock = threading.Lock()
 
-_cache = {
+cache = {
     "items": [],
     "updated": None,
-    "source": "RBLXValue"
+    "source": "Supreme Values"
 }
 
-_refresh_state = {
+status = {
     "running": False,
     "progress": 0,
     "message": "Ожидание"
 }
 
-CURRENCY_NAMES = {
-    "coins", "diamonds", "snow tokens",
-    "snowflake tokens", "candies",
-    "candies (2024)", "candies (2025)",
-    "candies (2026)", "candy", "tokens"
-}
-
 
 def load_cache():
-    global _cache
+    global cache
+
     try:
         data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+
         if isinstance(data, dict) and isinstance(data.get("items"), list):
-            with _cache_lock:
-                _cache = data
-    except (OSError, ValueError, TypeError):
+            with lock:
+                cache = data
+
+    except Exception:
         pass
 
 
 def save_cache():
-    with _cache_lock:
-        snapshot = dict(_cache)
+    with lock:
+        data = dict(cache)
 
     temp = CACHE_FILE.with_suffix(".tmp")
+
     temp.write_text(
-        json.dumps(snapshot, ensure_ascii=False, indent=2),
+        json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
+
     temp.replace(CACHE_FILE)
 
 
-def normalize_item(raw):
-    item_type = str(raw.get("type") or "").strip().casefold()
+def get_image(img):
+    if not img:
+        return ""
 
-    # В каталоге оставляем только питомцев и неоружейные предметы.
-    if item_type not in {"pet", "pets", "misc"}:
+    url = (
+        img.get("data-src")
+        or img.get("data-lazy-src")
+        or img.get("src")
+        or ""
+    )
+
+    if url.startswith("//"):
+        url = "https:" + url
+
+    if url.startswith("/"):
+        url = urljoin(SOURCE_URL, url)
+
+    if not url.startswith("https://"):
+        return ""
+
+    return url
+
+
+def get_item_container(img):
+    node = img
+
+    for _ in range(10):
+        if node is None:
+            break
+
+        text = node.get_text(" ", strip=True)
+
+        if (
+            "Value" in text
+            and "Demand" in text
+            and "Rarity" in text
+            and len(text) < 1800
+        ):
+            return node
+
+        node = node.parent
+
+    return None
+
+
+def extract_number(pattern, text):
+    match = re.search(pattern, text, re.IGNORECASE)
+
+    if not match:
         return None
 
-    name = str(raw.get("name") or "").strip()
+    try:
+        return float(match.group(1))
+    except (TypeError, ValueError):
+        return None
+
+
+def normalize_number(value):
+    if value is None:
+        return None
+
+    if value.is_integer():
+        return int(value)
+
+    return value
+
+
+def parse_pet(img):
+    container = get_item_container(img)
+
+    if container is None:
+        return None
+
+    text = container.get_text(" ", strip=True)
+
+    alt = (img.get("alt") or "").strip()
+
+    name = ""
+
+    for link in container.find_all("a"):
+        link_name = link.get_text(" ", strip=True)
+
+        if link_name and len(link_name) < 70:
+            name = link_name
+            break
+
+    if not name:
+        name = alt
+
     if not name:
         return None
 
-    normalized_name = name.casefold()
-    source_category = str(raw.get("category") or "").strip()
-
-    if item_type in {"pet", "pets"}:
-        display_category = "Pets"
-    elif normalized_name in CURRENCY_NAMES or any(
-        token in normalized_name
-        for token in ("token", "candy", "coin", "diamond")
-    ):
-        display_category = "Currencies"
-    else:
-        display_category = "Other"
-
-    value = raw.get("value")
-    if value in ("", "N/A", "n/a", None):
-        value = None
-    else:
-        try:
-            value = float(value)
-            if value.is_integer():
-                value = int(value)
-        except (TypeError, ValueError):
-            value = None
-
-    demand = raw.get("demand")
-    try:
-        demand = int(demand) if demand is not None else None
-    except (TypeError, ValueError):
-        demand = None
-
-    rarity_score = raw.get("rarity")
-    try:
-        rarity_score = int(rarity_score) if rarity_score is not None else None
-    except (TypeError, ValueError):
-        rarity_score = None
-
-    stability = str(raw.get("stability") or "").strip()
-    rarity_label = (
-        source_category.replace("_", " ").title()
-        if source_category else ""
+    value = extract_number(
+        r"Value\s*[-:]\s*([\d,]+(?:\.\d+)?)",
+        text
     )
 
-    image = str(raw.get("image_url") or "").strip()
-    if not image.startswith("https://"):
-        image = ""
-
-    item_id = raw.get(
-        "id",
-        raw.get("slug", name.casefold().replace(" ", "-"))
+    demand = extract_number(
+        r"Demand\s*[-:]\s*([\d.]+)",
+        text
     )
+
+    rarity = extract_number(
+        r"Rarity\s*[-:]\s*([\d.]+)",
+        text
+    )
+
+    class_match = re.search(
+        r"Class\s*[-:]\s*([A-Za-z]+)",
+        text,
+        re.IGNORECASE
+    )
+
+    stability_match = re.search(
+        r"Stability\s*[-:]\s*([A-Za-z ]+?)(?:Demand|Rarity|Origin|Change|$)",
+        text,
+        re.IGNORECASE
+    )
+
+    rarity_name = (
+        class_match.group(1).strip()
+        if class_match else "Pet"
+    )
+
+    stability = (
+        stability_match.group(1).strip()
+        if stability_match else "Unknown"
+    )
+
+    image_url = get_image(img)
 
     return {
-        "id": str(item_id),
+        "id": name.casefold().replace(" ", "-"),
         "name": name,
-        "category": display_category,
-        "rarity": rarity_label,
-        "rarity_score": rarity_score,
-        "value": value,
-        "demand": demand,
+        "category": "Pets",
+        "rarity": rarity_name,
+        "rarity_score": normalize_number(rarity),
+        "value": normalize_number(value),
+        "demand": normalize_number(demand),
         "trend": stability,
-        "image": image,
-        "detail_url": raw.get("fandom_url") or "",
-        "last_updated": raw.get("last_updated"),
-        "is_currency": display_category == "Currencies",
-        "source": "RBLXValue"
+        "image": image_url,
+        "is_currency": False,
+        "source": "Supreme Values"
     }
 
 
-def fetch_category(category, session):
-    collected = []
-    offset = 0
-    limit = 100
+def fetch_pets():
+    response = requests.get(
+        SOURCE_URL,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
+            ),
+            "Accept-Language": "en-US,en;q=0.9"
+        },
+        timeout=30
+    )
 
-    while offset < 1000:
-        response = session.get(
-            API_URL,
-            params={
-                "category": category,
-                "limit": limit,
-                "offset": offset
-            },
-            timeout=25
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    pets = []
+    seen = set()
+
+    for img in soup.find_all("img"):
+        pet = parse_pet(img)
+
+        if not pet:
+            continue
+
+        key = (
+            pet["name"].casefold(),
+            pet["value"]
         )
-        response.raise_for_status()
 
-        payload = response.json()
-        page = payload.get("items", [])
+        if key in seen:
+            continue
 
-        if not isinstance(page, list) or not page:
-            break
+        seen.add(key)
+        pets.append(pet)
 
-        collected.extend(page)
-        offset += len(page)
+    if not pets:
+        raise RuntimeError(
+            "Не удалось найти карточки питомцев на странице Supreme Values. "
+            "Возможно, сайт изменил структуру или временно недоступен."
+        )
 
-        total = payload.get("total")
-        if total is not None and offset >= int(total):
-            break
+    pets.sort(
+        key=lambda item: (
+            item["value"] is None,
+            -(item["value"] or 0),
+            item["name"].casefold()
+        )
+    )
 
-        if len(page) < limit:
-            break
-
-    return collected
+    return pets
 
 
 def refresh_worker():
-    if not _refresh_lock.acquire(blocking=False):
-        return
-
     try:
-        if not API_KEY:
-            raise RuntimeError(
-                "Не задан MM2_API_KEY. Добавь API-ключ "
-                "в Render → Environment."
-            )
-
-        with _cache_lock:
-            _refresh_state.update(
+        with lock:
+            status.update(
                 running=True,
-                progress=3,
-                message="Подключаемся к источнику"
+                progress=10,
+                message="Подключаемся к Supreme Values"
             )
 
-        session = requests.Session()
-        session.headers.update({
-            "X-Api-Key": API_KEY,
-            "User-Agent": "MM2-Values-Community-Site/1.0"
-        })
+        pets = fetch_pets()
 
-        raw_items = []
-
-        for idx, category in enumerate(("pets", "misc"), start=1):
-            with _cache_lock:
-                _refresh_state.update(
-                    progress=10 + idx * 25,
-                    message=f"Загружаем {category}"
-                )
-
-            raw_items.extend(fetch_category(category, session))
-
-        normalized = []
-        seen = set()
-
-        for raw in raw_items:
-            item = normalize_item(raw)
-            if not item:
-                continue
-
-            unique_key = (
-                item["name"].casefold(),
-                item["category"]
+        with lock:
+            status.update(
+                progress=80,
+                message="Сохраняем каталог"
             )
 
-            if unique_key in seen:
-                continue
-
-            seen.add(unique_key)
-            normalized.append(item)
-
-        normalized.sort(
-            key=lambda x: (
-                x["value"] is None,
-                -(x["value"] or 0),
-                x["name"].casefold()
-            )
-        )
-
-        with _cache_lock:
-            _cache.update({
-                "items": normalized,
+            cache.update({
+                "items": pets,
                 "updated": datetime.now(
                     timezone.utc
-                ).astimezone().isoformat(timespec="seconds"),
-                "source": "RBLXValue"
+                ).isoformat(timespec="seconds"),
+                "source": "Supreme Values"
             })
-
-            _refresh_state.update(
-                running=False,
-                progress=100,
-                message=f"Готово: {len(normalized)} предметов"
-            )
 
         save_cache()
 
-    except Exception as exc:
-        with _cache_lock:
-            _refresh_state.update(
+        with lock:
+            status.update(
                 running=False,
-                message=f"Ошибка обновления: {exc}"
+                progress=100,
+                message=f"Загружено питомцев: {len(pets)}"
+            )
+
+    except Exception as error:
+        with lock:
+            status.update(
+                running=False,
+                progress=0,
+                message=f"Ошибка обновления: {error}"
             )
 
     finally:
-        _refresh_lock.release()
+        pass
 
 
 def start_refresh():
-    with _cache_lock:
-        if _refresh_state["running"]:
+    with lock:
+        if status["running"]:
             return False
 
-        _refresh_state.update(
+        status.update(
             running=True,
             progress=1,
-            message="Запускаем обновление"
+            message="Начинаем загрузку"
         )
 
-    threading.Thread(
+    thread = threading.Thread(
         target=refresh_worker,
         daemon=True
-    ).start()
+    )
 
+    thread.start()
     return True
 
 
@@ -297,28 +342,28 @@ def home():
 
 @app.get("/api/items")
 def api_items():
-    with _cache_lock:
+    with lock:
         return jsonify({
-            "items": _cache.get("items", []),
-            "updated": _cache.get("updated"),
-            "source": "Data from rblxvalue.com"
+            "items": cache["items"],
+            "updated": cache["updated"],
+            "source": cache["source"]
         })
 
 
 @app.get("/api/status")
 def api_status():
-    with _cache_lock:
-        return jsonify(dict(
-            _refresh_state,
-            updated=_cache.get("updated"),
-            count=len(_cache.get("items", []))
-        ))
+    with lock:
+        return jsonify({
+            **status,
+            "count": len(cache["items"]),
+            "updated": cache["updated"]
+        })
 
 
 @app.get("/api/progress")
 def api_progress():
-    with _cache_lock:
-        return jsonify(dict(_refresh_state))
+    with lock:
+        return jsonify(dict(status))
 
 
 @app.post("/api/refresh")
@@ -328,18 +373,18 @@ def api_refresh():
     return jsonify({
         "ok": True,
         "started": started,
-        "message": (
-            "Обновление запущено"
-            if started else "Обновление уже выполняется"
-        )
+        "message": "Обновление запущено"
     })
 
 
 load_cache()
 
-if not _cache.get("items"):
+if not cache["items"]:
     start_refresh()
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=PORT)
+    app.run(
+        host="0.0.0.0",
+        port=PORT
+    )
