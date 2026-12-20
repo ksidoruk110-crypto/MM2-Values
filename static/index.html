@@ -6,57 +6,281 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#160d14">
 <title>MM2 Values</title>
+
 <style>
-:root{--bg:#100b10;--panel:#1b121a;--card:#251821;--line:#482838;--text:#fff3f5;--muted:#b9a2ad;--accent:#d94b67;--accent2:#f0b95c;--green:#49d6a0;--red:#ff7185;--blue:#a8bfff}
+:root{
+ --bg:#100b10;
+ --panel:#1b121a;
+ --card:#251821;
+ --line:#482838;
+ --text:#fff3f5;
+ --muted:#b9a2ad;
+ --accent:#d94b67;
+ --accent2:#f0b95c;
+ --green:#49d6a0;
+ --red:#ff7185;
+ --blue:#a8bfff
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#402033 0,#100b10 58%);color:var(--text);font:15px/1.45 system-ui,Segoe UI,sans-serif;min-height:100vh}
+
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#402033 0,#100b10 58%);
+ color:var(--text);
+ font:15px/1.45 system-ui,Segoe UI,sans-serif;
+ min-height:100vh
+}
+
 button,input,select{font:inherit}
+
 .app{max-width:1440px;margin:auto;padding:24px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+
+.top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+ margin-bottom:22px
+}
+
 .brand{font-size:27px;font-weight:900;letter-spacing:.5px}
 .brand span{color:var(--accent2)}
 .sub{color:var(--muted);font-size:13px}
-.btn,.tab,.filter{border:1px solid var(--line);background:#2b1b27;color:var(--text);padding:11px 16px;border-radius:15px;cursor:pointer;font-weight:700;transition:.15s}
+
+.btn,.tab,.filter{
+ border:1px solid var(--line);
+ background:#2b1b27;
+ color:var(--text);
+ padding:11px 16px;
+ border-radius:15px;
+ cursor:pointer;
+ font-weight:700;
+ transition:.15s
+}
+
 .btn:hover,.tab:hover,.filter:hover{border-color:var(--accent2)}
-.btn.primary,.tab.active,.filter.active{background:var(--accent);border-color:var(--accent);color:white}
+.btn.primary,.tab.active,.filter.active{
+ background:var(--accent);
+ border-color:var(--accent);
+ color:white
+}
 .btn:disabled{opacity:.5;cursor:wait}
-.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
-.side,.main,.tradebox{background:#1a121a;border:1px solid var(--line);border-radius:24px;padding:18px}
+
+.layout{
+ display:grid;
+ grid-template-columns:220px minmax(0,1fr);
+ gap:20px
+}
+
+.side,.main,.tradebox{
+ background:#1a121a;
+ border:1px solid var(--line);
+ border-radius:24px;
+ padding:18px
+}
+
 .side h3{margin:4px 8px 14px}
 .nav{display:grid;gap:8px}
 .tab{text-align:left;background:transparent}
-.tips{margin-top:16px;background:#211722;border:1px solid var(--line);border-radius:18px;padding:15px;color:var(--muted)}
-.mainhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+
+.tips{
+ margin-top:16px;
+ background:#211722;
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:15px;
+ color:var(--muted)
+}
+
+.mainhead{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:16px
+}
+
 .mainhead h2{margin:0;font-size:23px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.filter{padding:8px 13px;border-radius:999px;font-size:13px}
-.search{width:100%;padding:14px 16px;border-radius:15px;border:1px solid var(--line);background:#120d13;color:white;font-size:15px;margin-bottom:16px;outline:none}
+
+.filters{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-bottom:14px
+}
+
+.filter{
+ padding:8px 13px;
+ border-radius:999px;
+ font-size:13px
+}
+
+#rarityFilters{
+ padding:10px;
+ background:#211722;
+ border:1px solid var(--line);
+ border-radius:17px
+}
+
+#rarityFilters .filter{background:#160f17}
+#rarityFilters .filter.active{background:var(--accent)}
+
+.search{
+ width:100%;
+ padding:14px 16px;
+ border-radius:15px;
+ border:1px solid var(--line);
+ background:#120d13;
+ color:white;
+ font-size:15px;
+ margin-bottom:16px;
+ outline:none
+}
+
 .search:focus{border-color:var(--accent2)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.item{background:linear-gradient(145deg,#30202c,#211720);border:1px solid #513044;border-radius:19px;padding:14px;min-width:0}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:13px
+}
+
+.item{
+ background:linear-gradient(145deg,#30202c,#211720);
+ border:1px solid #513044;
+ border-radius:19px;
+ padding:14px;
+ min-width:0;
+ transition:transform .18s ease,border-color .18s ease
+}
+
+.item:hover{
+ transform:translateY(-3px);
+ border-color:var(--accent2)
+}
+
 .itemtop{display:flex;gap:12px;align-items:center}
-.pic{width:62px;height:62px;flex:none;border-radius:15px;background:#160f17;object-fit:contain}
-.name{font-weight:850;font-size:16px;overflow-wrap:anywhere}
+
+.pic{
+ width:62px;
+ height:62px;
+ flex:none;
+ border-radius:15px;
+ background:#160f17;
+ object-fit:contain
+}
+
+.name{
+ font-weight:850;
+ font-size:16px;
+ overflow-wrap:anywhere
+}
+
 .rarity{color:var(--muted);font-size:12px}
-.value{font-size:22px;font-weight:900;margin:12px 0 2px;color:var(--accent2)}
-.meta{display:flex;flex-wrap:wrap;gap:7px;color:var(--muted);font-size:12px}
-.chip{background:#160f17;border:1px solid #392532;border-radius:999px;padding:4px 8px}
+
+.value{
+ font-size:22px;
+ font-weight:900;
+ margin:12px 0 2px;
+ color:var(--accent2)
+}
+
+.meta{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ color:var(--muted);
+ font-size:12px
+}
+
+.chip{
+ background:#160f17;
+ border:1px solid #392532;
+ border-radius:999px;
+ padding:4px 8px
+}
+
 .trend{color:var(--green)}
-.empty{color:var(--muted);padding:30px;text-align:center;grid-column:1/-1}
-.tradegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.empty{
+ color:var(--muted);
+ padding:30px;
+ text-align:center;
+ grid-column:1/-1
+}
+
+.tradegrid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px
+}
+
 .tradebox h3{margin-top:0}
+
 .pickrow{display:flex;gap:8px;margin:8px 0}
-.pickrow select{min-width:0;flex:1;background:#120d13;color:white;border:1px solid var(--line);border-radius:12px;padding:10px}
+
+.pickrow select{
+ min-width:0;
+ flex:1;
+ background:#120d13;
+ color:white;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:10px
+}
+
 .pickrow button{padding:9px 12px}
-.tradeitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
-.tradeiteminfo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.tradepicwrap{width:46px;height:46px;flex:none;border-radius:12px;background:#120d13;overflow:hidden;display:grid;place-items:center}
+
+.tradeitem{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:10px 0;
+ border-bottom:1px solid var(--line);
+ min-width:0
+}
+
+.tradeiteminfo{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex:1;
+ min-width:0
+}
+
+.tradepicwrap{
+ width:46px;
+ height:46px;
+ flex:none;
+ border-radius:12px;
+ background:#120d13;
+ overflow:hidden;
+ display:grid;
+ place-items:center
+}
+
 .tradepic{width:100%;height:100%;object-fit:contain}
-.imgfallback{display:none;width:100%;height:100%;place-items:center;font-size:21px;background:#211720}
+
+.imgfallback{
+ display:none;
+ width:100%;
+ height:100%;
+ place-items:center;
+ font-size:21px;
+ background:#211720
+}
+
 .tradeitemtext{min-width:0;flex:1}
 .tradeitemname{font-weight:750;overflow-wrap:anywhere}
 .tradeitemcategory{font-size:11px;color:var(--muted)}
-.tradeitemvalue{font-size:13px;color:var(--accent2);font-weight:800;white-space:nowrap}
+.tradeitemvalue{
+ font-size:13px;
+ color:var(--accent2);
+ font-weight:800;
+ white-space:nowrap
+}
+
 .total{font-weight:900;margin-top:12px;color:var(--accent2)}
 .resultwin{color:var(--green);font-weight:900}
 .resultfair{color:var(--accent2);font-weight:900}
@@ -64,21 +288,92 @@ button,input,select{font:inherit}
 .status{color:var(--muted);font-size:13px}
 .hidden{display:none!important}
 .mobilebar{display:none}
-.loader{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,7,12,.97);backdrop-filter:blur(18px);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
-.loader.hide{opacity:0;visibility:hidden;pointer-events:none}
-.loaderbox{width:min(430px,100%);padding:30px 25px;border:1px solid #603448;border-radius:27px;background:linear-gradient(145deg,#2b1b29,#160f17);box-shadow:0 20px 80px #0009;text-align:center}
+
+.loader{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:rgba(12,7,12,.97);
+ backdrop-filter:blur(18px);
+ opacity:1;
+ visibility:visible;
+ transition:opacity .45s ease,visibility .45s ease
+}
+
+.loader.hide{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none
+}
+
+.loaderbox{
+ width:min(430px,100%);
+ padding:30px 25px;
+ border:1px solid #603448;
+ border-radius:27px;
+ background:linear-gradient(145deg,#2b1b29,#160f17);
+ box-shadow:0 20px 80px #0009;
+ text-align:center
+}
+
 .loaderlogo{font-size:34px;font-weight:950;letter-spacing:1px}
 .loaderlogo span{color:var(--accent2)}
 .loadingsub{color:var(--muted);font-size:13px;margin-top:2px}
-.loaderorb{width:65px;height:65px;margin:27px auto 18px;border-radius:50%;border:4px solid #4a2d40;border-top-color:var(--accent);border-right-color:var(--accent2);animation:spin 1s linear infinite}
+
+.loaderorb{
+ width:65px;
+ height:65px;
+ margin:27px auto 18px;
+ border-radius:50%;
+ border:4px solid #4a2d40;
+ border-top-color:var(--accent);
+ border-right-color:var(--accent2);
+ animation:spin 1s linear infinite
+}
+
 @keyframes spin{to{transform:rotate(360deg)}}
-.loadstage{font-size:14px;font-weight:700;min-height:42px;display:flex;align-items:center;justify-content:center}
-.progressline{height:12px;background:#120d13;border-radius:20px;overflow:hidden;margin:17px 0 10px;border:1px solid #4a2d40}
-.progressfill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#c83b5a,#ed9c61,#f0c66d);transition:width .35s ease}
-.progressinfo{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+
+.loadstage{
+ font-size:14px;
+ font-weight:700;
+ min-height:42px;
+ display:flex;
+ align-items:center;
+ justify-content:center
+}
+
+.progressline{
+ height:12px;
+ background:#120d13;
+ border-radius:20px;
+ overflow:hidden;
+ margin:17px 0 10px;
+ border:1px solid #4a2d40
+}
+
+.progressfill{
+ height:100%;
+ width:0%;
+ border-radius:20px;
+ background:linear-gradient(90deg,#c83b5a,#ed9c61,#f0c66d);
+ transition:width .35s ease
+}
+
+.progressinfo{
+ display:flex;
+ justify-content:space-between;
+ color:var(--muted);
+ font-size:13px
+}
+
 .loadingnote{font-size:12px;color:#a78c9a;margin-top:19px}
 .loadererror{color:var(--red);font-size:13px;margin-top:12px}
 .loader.retry .loaderorb{animation:none;border-color:var(--red)}
+
 @media(max-width:900px){
  .app{padding:14px 12px 90px}
  .layout{display:block}
@@ -88,14 +383,37 @@ button,input,select{font:inherit}
  .top{margin-bottom:14px}
  .brand{font-size:23px}
  .tradegrid{grid-template-columns:1fr}
- .mobilebar{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#1a111aed;backdrop-filter:blur(16px);border-top:1px solid var(--line);justify-content:space-around}
- .mobilebar button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:8px 12px}
- .mobilebar button.active{color:#fff;background:#a83250}
+ .mobilebar{
+  display:flex;
+  position:fixed;
+  z-index:5;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  background:#1a111aed;
+  backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  justify-content:space-around
+ }
+ .mobilebar button{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  padding:8px 12px
+ }
+ .mobilebar button.active{
+  color:#fff;
+  background:#a83250;
+  border-radius:12px
+ }
  .mainhead h2{font-size:20px}
  .btn{padding:10px 12px}
  .pic{width:54px;height:54px}
  .value{font-size:20px}
 }
+
 @media(max-width:430px){
  .cards{grid-template-columns:1fr}
  .item{padding:13px}
@@ -103,9 +421,12 @@ button,input,select{font:inherit}
  .filters{gap:6px}
  .filter{padding:7px 10px}
  .loaderbox{padding:25px 19px}
+ .pickrow{flex-wrap:wrap}
+ .pickrow select{width:100%;flex-basis:100%}
 }
 </style>
 </head>
+
 <body>
 
 <div class="loader" id="loader">
@@ -125,75 +446,102 @@ button,input,select{font:inherit}
 </div>
 
 <div class="app">
- <header class="top">
-  <div>
-   <div class="brand">MM2 <span>VALUES</span></div>
-   <div class="sub">Trading Assistant · Murder Mystery 2 Values</div>
-  </div>
-  <button class="btn primary" id="refresh">↻ Обновить цены</button>
- </header>
 
- <div class="layout">
-  <aside class="side">
-   <h3>Разделы</h3>
-   <div class="nav">
-    <button class="tab active" data-view="values">◈ Ценности</button>
-    <button class="tab" data-view="trades">⇄ Трейды</button>
-   </div>
-   <div class="tips">
-    <b>Источник данных</b><br>
-    <span class="sub">rblxvalue.com</span>
-   </div>
-   <div class="tips">
-    <b>MM2 VALUES</b><br>
-    <span class="sub">Питомцы, валюты и неоружейные коллекционные предметы.</span>
-   </div>
-  </aside>
+<header class="top">
+ <div>
+  <div class="brand">MM2 <span>VALUES</span></div>
+  <div class="sub">Trading Assistant · Murder Mystery 2 Values</div>
+ </div>
+ <button class="btn primary" id="refresh">↻ Обновить цены</button>
+</header>
 
-  <main class="main">
-   <section id="valuesView">
-    <div class="mainhead">
-     <h2>Ценности предметов</h2>
-     <span class="status" id="status">Загрузка…</span>
-    </div>
-    <div class="filters" id="filters"></div>
-    <input class="search" id="search" placeholder="Поиск предмета MM2…">
-    <div class="cards" id="cards">
-     <div class="empty">Подключаемся к серверу...</div>
-    </div>
-   </section>
+<div class="layout">
 
-   <section id="tradesView" class="hidden">
-    <div class="mainhead">
-     <h2>Калькулятор трейдов</h2>
-     <button class="btn" id="clear">Очистить</button>
-    </div>
-    <div class="tradegrid">
-     <div class="tradebox">
-      <h3>Ты отдаёшь</h3>
-      <div class="pickrow">
-       <select id="giveSelect"></select>
-       <button class="btn primary" id="addGive">Добавить</button>
-      </div>
-      <div id="giveList"></div>
-      <div class="total" id="giveTotal">Итого: 0</div>
-     </div>
-     <div class="tradebox">
-      <h3>Ты получаешь</h3>
-      <div class="pickrow">
-       <select id="getSelect"></select>
-       <button class="btn primary" id="addGet">Добавить</button>
-      </div>
-      <div id="getList"></div>
-      <div class="total" id="getTotal">Итого: 0</div>
-     </div>
-    </div>
-    <div class="tips" id="tradeResult">Добавь предметы с обеих сторон, чтобы сравнить стоимость.</div>
-   </section>
-  </main>
+<aside class="side">
+ <h3>Разделы</h3>
+
+ <div class="nav">
+  <button class="tab active" data-view="values">◈ Ценности</button>
+  <button class="tab" data-view="trades">⇄ Трейды</button>
  </div>
 
- <div class="tips" id="tip">Совет появится после загрузки предметов.</div>
+ <div class="tips">
+  <b>Источник данных</b><br>
+  <span class="sub">MM2 Values</span>
+ </div>
+
+ <div class="tips">
+  <b>MM2 VALUES</b><br>
+  <span class="sub">Питомцы, коллекционные предметы и валюты.</span>
+ </div>
+</aside>
+
+<main class="main">
+
+<section id="valuesView">
+
+ <div class="mainhead">
+  <h2>Ценности предметов</h2>
+  <span class="status" id="status">Загрузка…</span>
+ </div>
+
+ <div class="filters" id="filters"></div>
+ <div class="filters" id="rarityFilters"></div>
+
+ <input class="search" id="search" placeholder="Поиск предмета MM2…">
+
+ <div class="cards" id="cards">
+  <div class="empty">Подключаемся к серверу...</div>
+ </div>
+
+</section>
+
+<section id="tradesView" class="hidden">
+
+ <div class="mainhead">
+  <h2>Калькулятор трейдов</h2>
+  <button class="btn" id="clear">Очистить</button>
+ </div>
+
+ <div class="tradegrid">
+
+  <div class="tradebox">
+   <h3>Ты отдаёшь</h3>
+
+   <div class="pickrow">
+    <select id="giveSelect"></select>
+    <button class="btn primary" id="addGive">Добавить</button>
+   </div>
+
+   <div id="giveList"></div>
+   <div class="total" id="giveTotal">Итого: 0</div>
+  </div>
+
+  <div class="tradebox">
+   <h3>Ты получаешь</h3>
+
+   <div class="pickrow">
+    <select id="getSelect"></select>
+    <button class="btn primary" id="addGet">Добавить</button>
+   </div>
+
+   <div id="getList"></div>
+   <div class="total" id="getTotal">Итого: 0</div>
+  </div>
+
+ </div>
+
+ <div class="tips" id="tradeResult">
+  Добавь предметы с обеих сторон, чтобы сравнить стоимость.
+ </div>
+
+</section>
+
+</main>
+</div>
+
+<div class="tips" id="tip">Совет появится после загрузки предметов.</div>
+
 </div>
 
 <nav class="mobilebar">
@@ -202,18 +550,44 @@ button,input,select{font:inherit}
 </nav>
 
 <script>
-const categories=['Все','Питомцы','Другие предметы','Валюты'];
+
+const categories=[
+ 'Все',
+ 'Питомцы',
+ 'Ножи',
+ 'Мечи',
+ 'Другие предметы',
+ 'Валюты'
+];
+
 const categoryMap={
  'Все':'all',
  'Питомцы':'Pets',
+ 'Ножи':'Knives',
+ 'Мечи':'Swords',
  'Другие предметы':'Other',
  'Валюты':'Currencies'
 };
 
-let allItems=[];
+const rarities=[
+ 'Все редкости',
+ 'Common',
+ 'Uncommon',
+ 'Rare',
+ 'Legendary',
+ 'Godly',
+ 'Ancient',
+ 'Unique',
+ 'Vintage'
+];
+
 let activeCategory='Все';
+let activeRarity='Все редкости';
+
+let allItems=[];
 let give=[];
 let get=[];
+
 let tipTimer=null;
 let loadingTimer=null;
 let pollTimer=null;
@@ -221,55 +595,120 @@ let loadingStarted=0;
 let loadingActive=false;
 
 const currencyFallbacks=[
- {id:'currency-coins',name:'Coins',category:'Currencies',rarity:'Валюта',value:null,demand:null,trend:'',image:'',icon:'🪙',is_currency:true,description:'Обычная игровая валюта MM2'},
- {id:'currency-diamonds',name:'Diamonds',category:'Currencies',rarity:'Валюта',value:null,demand:null,trend:'',image:'',icon:'💎',is_currency:true,description:'Игровая валюта MM2'},
- {id:'currency-snow-tokens',name:'Snow Tokens',category:'Currencies',rarity:'Событие',value:null,demand:null,trend:'',image:'',icon:'❄️',is_currency:true,description:'Сезонная валюта зимних событий'},
- {id:'currency-candies',name:'Event Candies',category:'Currencies',rarity:'Событие',value:null,demand:null,trend:'',image:'',icon:'🍬',is_currency:true,description:'Сезонная валюта событий'}
+ {
+  id:'currency-coins',
+  name:'Coins',
+  category:'Currencies',
+  rarity:'Валюта',
+  value:null,
+  demand:null,
+  trend:'',
+  image:'',
+  icon:'🪙',
+  is_currency:true,
+  description:'Обычная игровая валюта MM2'
+ },
+ {
+  id:'currency-diamonds',
+  name:'Diamonds',
+  category:'Currencies',
+  rarity:'Валюта',
+  value:null,
+  demand:null,
+  trend:'',
+  image:'',
+  icon:'💎',
+  is_currency:true,
+  description:'Игровая валюта MM2'
+ },
+ {
+  id:'currency-snow-tokens',
+  name:'Snow Tokens',
+  category:'Currencies',
+  rarity:'Событие',
+  value:null,
+  demand:null,
+  trend:'',
+  image:'',
+  icon:'❄️',
+  is_currency:true,
+  description:'Сезонная валюта зимних событий'
+ },
+ {
+  id:'currency-candies',
+  name:'Event Candies',
+  category:'Currencies',
+  rarity:'Событие',
+  value:null,
+  demand:null,
+  trend:'',
+  image:'',
+  icon:'🍬',
+  is_currency:true,
+  description:'Сезонная валюта событий'
+ }
 ];
 
 const tips=[
- 'ТРЕЙД: сравнивай не только Value, но и Demand — дорогой предмет может быть сложнее обменять.',
- 'ТРЕЙД: перед подтверждением ещё раз проверь каждый предмет с обеих сторон.',
+ 'ТРЕЙД: сравнивай не только Value, но и Demand.',
+ 'ТРЕЙД: перед подтверждением проверь каждый предмет.',
  'ТРЕЙД: не торопись, даже если игрок пишет, что предложение действует только несколько секунд.',
- 'ТРЕЙД: если не уверен в стоимости предмета, лучше сначала проверить свежие данные.',
+ 'ТРЕЙД: если не уверен в стоимости предмета, проверь свежие данные.',
  'ТРЕЙД: не соглашайся на обещания добавить предмет после завершения обмена.',
  'ТРЕЙД: спрос помогает понять, насколько легко будет найти следующего обменщика.',
- 'ТРЕЙД: уточняй точное название предмета — похожие предметы легко перепутать.',
- 'ТРЕЙД: если игрок меняет условия прямо перед подтверждением, остановись и проверь всё заново.',
- 'ТРЕЙД: не обязательно принимать каждый оффер. Можно спокойно подождать более подходящего.',
- 'ТРЕЙД: не сообщай пароль и коды подтверждения ради обмена или подарка.',
- 'MM2: редкость и стоимость — разные показатели. Смотри на оба значения.',
- 'MM2: предмет с высоким спросом иногда проще обменять, чем предмет с похожей стоимостью, но низким спросом.',
- 'MM2: сезонные предметы могут меняться в цене после окончания события.',
- 'MM2: сравнивай предложения нескольких игроков, а не ориентируйся на один случайный оффер.',
- 'MM2: цены на сайте являются ориентиром, а не гарантией конкретного предложения.',
+ 'ТРЕЙД: уточняй точное название предмета.',
+ 'ТРЕЙД: если игрок меняет условия перед подтверждением, остановись и проверь всё заново.',
+ 'ТРЕЙД: не обязательно принимать каждый оффер.',
+ 'ТРЕЙД: не сообщай пароль и коды подтверждения ради обмена.',
+ 'MM2: редкость и стоимость — разные показатели.',
+ 'MM2: сезонные предметы могут меняться после окончания события.',
+ 'MM2: цены на сайте являются ориентиром, а не гарантией предложения.',
  'БЕЗОПАСНОСТЬ: не переходи по подозрительным ссылкам ради бесплатных предметов.',
- 'БЕЗОПАСНОСТЬ: не вводи пароль Roblox на сторонних сайтах с обещанием подарков.',
- 'БЕЗОПАСНОСТЬ: если предложение кажется слишком хорошим, перепроверь его и не торопись.'
+ 'БЕЗОПАСНОСТЬ: не вводи пароль Roblox на сторонних сайтах.',
+ 'БЕЗОПАСНОСТЬ: если предложение кажется слишком хорошим, перепроверь его.'
 ];
 
 let tipPool=[];
 
 function nextTip(){
- if(!tipPool.length)tipPool=[...tips].sort(()=>Math.random()-.5);
+ if(!tipPool.length){
+  tipPool=[...tips].sort(()=>Math.random()-.5);
+ }
+
  const t=tipPool.pop();
+
  document.querySelector('#tip').textContent=t;
+
  clearTimeout(tipTimer);
+
  tipTimer=setTimeout(nextTip,t.length<105?6000:10000);
 }
 
 function fmt(n){
- if(n===null||n===undefined||n===''||!Number.isFinite(Number(n)))return '—';
+ if(n===null||n===undefined||n===''||!Number.isFinite(Number(n))){
+  return '—';
+ }
+
  n=Number(n);
+
  if(n===0)return '0';
- const units=[['T',1e12],['B',1e9],['M',1e6],['K',1e3]];
+
+ const units=[
+  ['T',1e12],
+  ['B',1e9],
+  ['M',1e6],
+  ['K',1e3]
+ ];
+
  for(const [s,d] of units){
   if(Math.abs(n)>=d){
    const v=n/d;
    const digits=Math.abs(v)>=100?0:Math.abs(v)>=10?1:2;
+
    return v.toFixed(digits).replace(/\.?0+$/,'')+s;
   }
  }
+
  return String(Math.round(n));
 }
 
@@ -291,14 +730,18 @@ function imageMarkup(x,large=false){
  const cls=large?'pic':'tradepic';
  const wrap=large?'':'<span class="tradepicwrap">';
  const end=large?'':'</span>';
+
  const url=String(x.image||'');
+
  const image=url.startsWith('https://')
   ?`<img class="${cls}" src="${esc(url)}" alt="${esc(x.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`
   :'';
+
  return `${wrap}${image}<span class="imgfallback" style="${image?'':'display:grid'}">${esc(x.icon||'🎁')}</span>${end}`;
 }
 
 function renderFilters(){
+
  document.querySelector('#filters').innerHTML=categories.map(c=>
   `<button class="filter ${c===activeCategory?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`
  ).join('');
@@ -310,24 +753,64 @@ function renderFilters(){
    renderCards();
   };
  });
+
+ document.querySelector('#rarityFilters').innerHTML=rarities.map(r=>
+  `<button class="filter ${r===activeRarity?'active':''}" data-rarity="${esc(r)}">${esc(r)}</button>`
+ ).join('');
+
+ document.querySelectorAll('[data-rarity]').forEach(b=>{
+  b.onclick=()=>{
+   activeRarity=b.dataset.rarity;
+   renderFilters();
+   renderCards();
+  };
+ });
 }
 
 function renderCards(){
+
  const q=document.querySelector('#search').value.toLowerCase();
 
- const list=allItems.filter(x=>
-  (activeCategory==='Все'||x.category===categoryMap[activeCategory])&&
-  String(x.name||'').toLowerCase().includes(q)
- ).sort((a,b)=>{
-  if(a.is_currency!==b.is_currency)return a.is_currency?1:-1;
+ const list=allItems.filter(x=>{
+
+  const categoryOK=
+   activeCategory==='Все'||
+   x.category===categoryMap[activeCategory];
+
+  const rarity=String(x.rarity||'').toLowerCase();
+
+  const rarityOK=
+   activeRarity==='Все редкости'||
+   rarity===activeRarity.toLowerCase();
+
+  const searchOK=
+   String(x.name||'').toLowerCase().includes(q);
+
+  return categoryOK&&rarityOK&&searchOK;
+
+ }).sort((a,b)=>{
+
+  if(a.is_currency!==b.is_currency){
+   return a.is_currency?1:-1;
+  }
+
+  if(['Knives','Swords'].includes(a.category||''))return 0;
+  if(['Knives','Swords'].includes(b.category||''))return 0;
+
   return val(b)-val(a);
  });
 
  document.querySelector('#cards').innerHTML=list.map(x=>{
-  const demand=x.demand===null||x.demand===undefined
-   ?'—':`${x.demand}/10`;
+
+  const collectionOnly=
+   ['Knives','Swords'].includes(x.category||'');
+
+  const demand=
+   x.demand===null||x.demand===undefined
+    ?'—':`${x.demand}/10`;
 
   const trend=String(x.trend||'').toLowerCase();
+
   let trendLabel='Не указано';
   let trendClass='';
 
@@ -343,58 +826,105 @@ function renderCards(){
   }
 
   return `<article class="item">
+
    <div class="itemtop">
+
     ${imageMarkup(x,true)}
+
     <div>
      <div class="name">${esc(x.name)}</div>
-     <div class="rarity">${esc(x.rarity||'Предмет')} · ${esc(x.category||'Other')}</div>
+     <div class="rarity">
+      ${esc(x.rarity||'Предмет')} · ${esc(x.category||'Other')}
+     </div>
     </div>
+
    </div>
-   <div class="value">${x.is_currency?'Не оценивается':fmt(x.value)}</div>
-   <div class="meta">
-    <span class="chip">Demand ${x.is_currency?'—':esc(demand)}</span>
-    <span class="chip ${trendClass}">${x.is_currency?'Валюта':esc(trendLabel)}</span>
-   </div>
+
+   ${
+    collectionOnly
+    ? `
+      <div class="value" style="font-size:16px">
+       Коллекционный предмет
+      </div>
+      <div class="meta">
+       <span class="chip">
+        Редкость: ${esc(x.rarity||'Не указана')}
+       </span>
+       <span class="chip">Без оценки стоимости</span>
+      </div>
+     `
+    : `
+      <div class="value">
+       ${x.is_currency?'Не оценивается':fmt(x.value)}
+      </div>
+      <div class="meta">
+       <span class="chip">
+        Demand ${x.is_currency?'—':esc(demand)}
+       </span>
+       <span class="chip ${trendClass}">
+        ${x.is_currency?'Валюта':esc(trendLabel)}
+       </span>
+      </div>
+     `
+   }
+
   </article>`;
- }).join('')||'<div class="empty">Ничего не найдено</div>';
+
+ }).join('')||'<div class="empty">В этой категории пока нет предметов</div>';
 
  fillSelects();
 }
 
 function tradeableItems(){
+
  return allItems.filter(x=>
-  !x.is_currency&&['Pets','Other'].includes(x.category||'Other')
+  !x.is_currency&&
+  x.category==='Pets'
  ).sort((a,b)=>val(b)-val(a));
+
 }
 
 function fillSelects(){
+
  const sorted=tradeableItems();
 
  for(const id of ['giveSelect','getSelect']){
+
   const el=document.getElementById(id);
   const old=el.value;
 
   el.innerHTML=sorted.map((x,index)=>
-   `<option value="${index}">${esc(x.name)} · ${esc(x.category||'Предмет')} · ${fmt(val(x))}</option>`
+   `<option value="${index}">
+    ${esc(x.name)} · Питомец · ${fmt(val(x))}
+   </option>`
   ).join('');
 
-  if(old&&sorted[Number(old)])el.value=old;
+  if(old&&sorted[Number(old)]){
+   el.value=old;
+  }
  }
 }
 
 function tradeRender(){
+
  for(const [side,arr] of [['give',give],['get',get]]){
+
   document.querySelector('#'+side+'List').innerHTML=arr.map((x,i)=>
    `<div class="tradeitem">
+
     <div class="tradeiteminfo">
      ${imageMarkup(x,false)}
+
      <div class="tradeitemtext">
       <div class="tradeitemname">${esc(x.name)}</div>
-      <div class="tradeitemcategory">${esc(x.category||'Предмет')}</div>
+      <div class="tradeitemcategory">${esc(x.category||'Питомец')}</div>
      </div>
     </div>
+
     <span class="tradeitemvalue">${fmt(val(x))}</span>
+
     <button class="btn" data-remove="${side}:${i}" aria-label="Удалить предмет">×</button>
+
    </div>`
   ).join('')||'<div class="sub">Пока пусто</div>';
 
@@ -405,13 +935,20 @@ function tradeRender(){
  const a=give.reduce((s,x)=>s+val(x),0);
  const b=get.reduce((s,x)=>s+val(x),0);
  const diff=b-a;
+
  const result=document.querySelector('#tradeResult');
 
  if(!give.length||!get.length){
-  result.textContent='Добавь предметы с обеих сторон, чтобы сравнить стоимость.';
+
+  result.textContent=
+   'Добавь предметы с обеих сторон, чтобы сравнить стоимость.';
+
   result.className='tips';
+
  }else{
+
   const ratio=a===0?(b===0?1:Infinity):b/a;
+
   let label,cls;
 
   if(ratio>=.95&&ratio<=1.05){
@@ -426,33 +963,48 @@ function tradeRender(){
   }
 
   result.className='tips';
+
   result.innerHTML=`
-   <div class="${cls}" style="font-size:20px;margin-bottom:7px">${label}</div>
+   <div class="${cls}" style="font-size:20px;margin-bottom:7px">
+    ${label}
+   </div>
    <div>Ты отдаёшь: <b>${fmt(a)}</b></div>
    <div>Ты получаешь: <b>${fmt(b)}</b></div>
    <div>Разница: <b>${diff>=0?'+':''}${fmt(diff)}</b></div>
-   <div class="sub" style="margin-top:7px">Оценка только по Value — спрос и реальные предложения тоже важны.</div>
+   <div class="sub" style="margin-top:7px">
+    Оценка только по Value — спрос и реальные предложения тоже важны.
+   </div>
   `;
  }
 
  document.querySelectorAll('[data-remove]').forEach(button=>{
+
   button.onclick=()=>{
    const [side,index]=button.dataset.remove.split(':');
+
    (side==='give'?give:get).splice(Number(index),1);
+
    tradeRender();
   };
+
  });
 }
 
 document.querySelector('#addGive').onclick=()=>{
+
  const x=tradeableItems()[Number(document.querySelector('#giveSelect').value)];
+
  if(x)give.push(x);
+
  tradeRender();
 };
 
 document.querySelector('#addGet').onclick=()=>{
+
  const x=tradeableItems()[Number(document.querySelector('#getSelect').value)];
+
  if(x)get.push(x);
+
  tradeRender();
 };
 
@@ -463,6 +1015,7 @@ document.querySelector('#clear').onclick=()=>{
 };
 
 function view(v){
+
  document.querySelector('#valuesView').classList.toggle('hidden',v!=='values');
  document.querySelector('#tradesView').classList.toggle('hidden',v!=='trades');
 
@@ -478,80 +1031,113 @@ document.querySelectorAll('[data-view]').forEach(b=>{
 document.querySelector('#search').oninput=renderCards;
 
 function showLoader(stage='Подключаемся к серверу...'){
+
  loadingActive=true;
  loadingStarted=Date.now();
 
  document.querySelector('#loader').classList.remove('hide','retry');
+
  document.querySelector('#loadererror').textContent='';
- document.querySelector('#loadingnote').textContent='Получаем данные. Пожалуйста, подожди.';
+ document.querySelector('#loadingnote').textContent=
+  'Получаем данные. Пожалуйста, подожди.';
 
  setProgress(0,stage);
+
  clearInterval(loadingTimer);
 
  loadingTimer=setInterval(()=>{
+
   document.querySelector('#loadseconds').textContent=
    ((Date.now()-loadingStarted)/1000).toFixed(1)+' сек';
+
  },100);
 }
 
 function setProgress(percent,stage){
+
  percent=Math.max(0,Math.min(100,Number(percent)||0));
+
  document.querySelector('#progressfill').style.width=percent+'%';
  document.querySelector('#loadpercent').textContent=Math.round(percent)+'%';
- if(stage)document.querySelector('#loadstage').textContent=stage;
+
+ if(stage){
+  document.querySelector('#loadstage').textContent=stage;
+ }
 }
 
 function hideLoader(){
+
  loadingActive=false;
+
  clearInterval(loadingTimer);
  clearInterval(pollTimer);
 
  setProgress(100,'Загрузка завершена!');
+
  document.querySelector('#loadingnote').textContent='Предметы готовы!';
 
- setTimeout(()=>document.querySelector('#loader').classList.add('hide'),450);
+ setTimeout(()=>
+  document.querySelector('#loader').classList.add('hide'),
+  450
+ );
 }
 
 function loaderError(message){
+
  loadingActive=false;
+
  clearInterval(loadingTimer);
  clearInterval(pollTimer);
 
  const button=document.querySelector('#refresh');
+
  button.disabled=false;
  button.textContent='↻ Обновить цены';
 
  document.querySelector('#loaderbox').classList.add('retry');
  document.querySelector('#loadstage').textContent='Не удалось загрузить данные';
  document.querySelector('#loadererror').textContent=message;
- document.querySelector('#loadingnote').textContent='Проверь настройки сервера и попробуй обновить страницу.';
+ document.querySelector('#loadingnote').textContent=
+  'Проверь настройки сервера и попробуй обновить страницу.';
 }
 
 async function getProgress(){
+
  const r=await fetch('/api/progress',{cache:'no-store'});
+
  if(!r.ok)throw Error('Не удалось получить прогресс');
+
  return await r.json();
 }
 
+function mergeItems(serverItems){
+
+ const currencyNames=new Set(
+  serverItems
+   .filter(i=>i.category==='Currencies')
+   .map(i=>String(i.name||'').toLowerCase())
+ );
+
+ const fallback=currencyFallbacks.filter(
+  c=>!currencyNames.has(c.name.toLowerCase())
+ );
+
+ allItems=[...serverItems,...fallback];
+}
+
 async function loadItemsAfterRefresh(){
+
  try{
+
   const r=await fetch('/api/items',{cache:'no-store'});
+
   if(!r.ok)throw Error('Не удалось получить предметы');
 
   const d=await r.json();
+
   const serverItems=d.items||[];
 
-  const currencyNames=new Set(
-   serverItems
-    .filter(i=>i.category==='Currencies')
-    .map(i=>String(i.name||'').toLowerCase())
-  );
-
-  const fallback=currencyFallbacks.filter(
-   c=>!currencyNames.has(c.name.toLowerCase())
-  );
-
-  allItems=[...serverItems,...fallback];
+  mergeItems(serverItems);
 
   renderFilters();
   renderCards();
@@ -561,86 +1147,105 @@ async function loadItemsAfterRefresh(){
    `Обновлено · ${allItems.length} предметов`;
 
   const p=await getProgress();
-  if(p.message&&p.message.startsWith('Ошибка'))console.warn(p.message);
+
+  if(p.message&&p.message.startsWith('Ошибка')){
+   console.warn(p.message);
+  }
 
   hideLoader();
 
  }catch(e){
+
   loaderError(e.message);
+
  }
 }
 
 async function pollProgress(){
+
  clearInterval(pollTimer);
 
  pollTimer=setInterval(async()=>{
+
   try{
+
    const p=await getProgress();
+
    setProgress(p.progress||0,p.message||'Загружаем данные...');
 
    if(!p.running){
+
     clearInterval(pollTimer);
 
     if(String(p.message||'').startsWith('Ошибка')){
+
      loaderError(p.message);
+
      document.querySelector('#status').textContent='Ошибка обновления';
+
      return;
     }
 
     await loadItemsAfterRefresh();
    }
+
   }catch(e){}
+
  },800);
 }
 
 async function startRefresh(){
+
  if(loadingActive)return;
 
- showLoader('Подключаемся к RBLXValue...');
+ showLoader('Подключаемся к серверу...');
 
  document.querySelector('#refresh').disabled=true;
  document.querySelector('#refresh').textContent='Обновляю…';
  document.querySelector('#status').textContent='Обновление данных...';
 
  try{
+
   const r=await fetch('/api/refresh',{method:'POST'});
   const d=await r.json();
 
-  if(!r.ok)throw Error(d.message||'Ошибка запуска обновления');
+  if(!r.ok){
+   throw Error(d.message||'Ошибка запуска обновления');
+  }
 
   pollProgress();
 
  }catch(e){
+
   loaderError(e.message);
+
   document.querySelector('#status').textContent='Не удалось обновить';
+
  }finally{
+
   document.querySelector('#refresh').disabled=false;
   document.querySelector('#refresh').textContent='↻ Обновить цены';
+
  }
 }
 
 document.querySelector('#refresh').onclick=startRefresh;
 
 async function load(){
+
  showLoader('Подключаемся к серверу...');
 
  try{
+
   const r=await fetch('/api/items',{cache:'no-store'});
+
   if(!r.ok)throw Error('Сервер не ответил');
 
   const d=await r.json();
+
   const serverItems=d.items||[];
 
-  const currencyNames=new Set(
-   serverItems
-    .filter(i=>i.category==='Currencies')
-    .map(i=>String(i.name||'').toLowerCase())
-  );
-
-  allItems=[
-   ...serverItems,
-   ...currencyFallbacks.filter(c=>!currencyNames.has(c.name.toLowerCase()))
-  ];
+  mergeItems(serverItems);
 
   renderFilters();
   renderCards();
@@ -652,15 +1257,23 @@ async function load(){
     :'Подготавливаем данные...';
 
   if(serverItems.length){
+
    hideLoader();
+
   }else{
+
    loadingActive=false;
+
    await startRefresh();
+
   }
 
  }catch(e){
+
   loaderError('Нет связи с сервером. Попробуй обновить страницу.');
+
   document.querySelector('#status').textContent='Нет связи с сервером';
+
  }
 }
 
@@ -668,30 +1281,29 @@ load();
 nextTip();
 
 setInterval(async()=>{
+
  try{
+
   const r=await fetch('/api/items',{cache:'no-store'});
+
   if(!r.ok)return;
 
   const d=await r.json();
 
   if(Array.isArray(d.items)&&d.items.length){
-   const names=new Set(
-    d.items
-     .filter(i=>i.category==='Currencies')
-     .map(i=>String(i.name||'').toLowerCase())
-   );
 
-   allItems=[
-    ...d.items,
-    ...currencyFallbacks.filter(c=>!names.has(c.name.toLowerCase()))
-   ];
+   mergeItems(d.items);
 
    renderCards();
    fillSelects();
    tradeRender();
+
   }
+
  }catch(e){}
+
 },60000);
+
 </script>
 </body>
 </html>
