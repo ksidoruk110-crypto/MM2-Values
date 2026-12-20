@@ -1,8 +1,8 @@
 
 # -*- coding: utf-8 -*-
 """
-MM2 VALUES — Trading Assistant
-Source: MM2Values.com — Pets
+MM2 VALUES — каталог питомцев и прочих коллекционных предметов
+Источник: MM2Values.com
 """
 
 import os
@@ -21,7 +21,11 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 CACHE_FILE = BASE_DIR / "mm2_cache.json"
 
-SOURCE_URL = "https://www.mm2values.com/?p=pets"
+SOURCE_URLS = {
+    "Pets": "https://www.mm2values.com/?p=pets",
+    "Other": "https://www.mm2values.com/?p=misc",
+}
+
 SOURCE_NAME = "MM2Values.com"
 PORT = int(os.environ.get("PORT", "5000"))
 
@@ -44,14 +48,11 @@ status = {
 
 def load_cache():
     global cache
-
     try:
         data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-
         if isinstance(data, dict) and isinstance(data.get("items"), list):
             with lock:
                 cache.update(data)
-
     except Exception:
         pass
 
@@ -68,7 +69,7 @@ def save_cache():
     temp.replace(CACHE_FILE)
 
 
-def get_image(img):
+def get_image(img, page_url):
     if img is None:
         return ""
 
@@ -83,8 +84,7 @@ def get_image(img):
     if url.startswith("//"):
         url = "https:" + url
 
-    if url:
-        url = urljoin(SOURCE_URL, url)
+    url = urljoin(page_url, url)
 
     if not url.startswith("https://"):
         return ""
@@ -95,7 +95,7 @@ def get_image(img):
 def find_card(img):
     node = img
 
-    for _ in range(12):
+    for _ in range(10):
         if node is None:
             break
 
@@ -119,40 +119,31 @@ def parse_number(pattern, text):
         return None
 
     try:
-        return float(match.group(1))
+        return float(match.group(1).replace(",", ""))
     except (ValueError, TypeError):
         return None
 
 
 def clean_name(raw_name, img):
     name = re.sub(r"\s+", " ", raw_name).strip()
-
-    name = re.sub(
-        r"^(?:TIER\s+\d+\s*)?",
-        "",
-        name,
-        flags=re.I
-    )
-
     name = re.sub(r"^Image\s*", "", name, flags=re.I)
     name = name.strip(" -|:")
 
     alt = (img.get("alt") or "").strip()
 
-    if not name or name.lower() == "image":
-        if alt and alt.lower() != "image":
-            name = alt
+    if (not name or name.lower() == "image") and alt:
+        name = alt
 
     if name.lower().startswith("image "):
         name = name[6:].strip()
 
-    if len(name) > 70:
+    if not name or len(name) > 70:
         return ""
 
     return name
 
 
-def parse_pet(img):
+def parse_item(img, category, page_url):
     card = find_card(img)
 
     if card is None:
@@ -169,8 +160,7 @@ def parse_pet(img):
     if not value_match:
         return None
 
-    raw_name = text[:value_match.start()]
-    name = clean_name(raw_name, img)
+    name = clean_name(text[:value_match.start()], img)
 
     if not name:
         return None
@@ -179,15 +169,8 @@ def parse_pet(img):
 
     numeric_value = parse_number(
         r"^\s*([\d,]+(?:\.\d+)?)",
-        value_label.replace(",", "")
+        value_label
     )
-
-    if numeric_value is not None:
-        value_label = str(
-            int(numeric_value)
-            if numeric_value.is_integer()
-            else numeric_value
-        )
 
     demand = parse_number(
         r"\bDemand\s*:\s*([\d.]+)",
@@ -211,7 +194,7 @@ def parse_pet(img):
         else "Unknown"
     )
 
-    image_url = get_image(img)
+    image_url = get_image(img, page_url)
 
     slug = re.sub(
         r"[^a-z0-9]+",
@@ -220,16 +203,12 @@ def parse_pet(img):
     ).strip("-")
 
     return {
-        "id": slug,
+        "id": category.lower() + "-" + slug,
         "name": name,
-        "category": "Pets",
-        "rarity": "Pet",
+        "category": category,
+        "rarity": "Pet" if category == "Pets" else "Other",
         "rarity_score": rarity_score,
-        "value": (
-            int(numeric_value)
-            if numeric_value is not None and numeric_value.is_integer()
-            else numeric_value
-        ),
+        "value": numeric_value,
         "value_label": value_label,
         "demand": demand,
         "trend": stability,
@@ -239,7 +218,7 @@ def parse_pet(img):
     }
 
 
-def fetch_pets():
+def fetch_category(category, page_url):
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -255,39 +234,56 @@ def fetch_pets():
     }
 
     response = requests.get(
-        SOURCE_URL,
+        page_url,
         headers=headers,
         timeout=35
     )
-
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
 
-    pets = []
+    items = []
     seen = set()
 
     for img in soup.find_all("img"):
-        pet = parse_pet(img)
+        item = parse_item(img, category, page_url)
 
-        if not pet:
+        if not item:
             continue
 
-        key = pet["id"]
-
-        if key in seen:
+        if item["id"] in seen:
             continue
 
-        seen.add(key)
-        pets.append(pet)
+        seen.add(item["id"])
+        items.append(item)
 
-    if not pets:
+    return items
+
+
+def fetch_all():
+    all_items = []
+    errors = []
+
+    for category, page_url in SOURCE_URLS.items():
+        try:
+            items = fetch_category(category, page_url)
+            all_items.extend(items)
+
+            print(
+                f"[MM2] {category}: загружено {len(items)}"
+            )
+
+        except Exception as error:
+            errors.append(f"{category}: {error}")
+            print(f"[MM2] Ошибка {category}: {error}")
+
+    if not all_items:
         raise RuntimeError(
-            "Страница открылась, но карточки питомцев не найдены. "
-            "Возможно, сайт изменил HTML."
+            "Не удалось получить карточки. "
+            + " | ".join(errors)
         )
 
-    pets.sort(
+    all_items.sort(
         key=lambda item: (
             item["value"] is None,
             -(item["value"] or 0),
@@ -295,7 +291,7 @@ def fetch_pets():
         )
     )
 
-    return pets
+    return all_items, errors
 
 
 def refresh_worker():
@@ -304,19 +300,19 @@ def refresh_worker():
             status.update(
                 running=True,
                 progress=10,
-                message="Подключаемся к источнику питомцев"
+                message="Загружаем каталог"
             )
 
-        pets = fetch_pets()
+        items, errors = fetch_all()
 
         with lock:
             status.update(
-                progress=80,
+                progress=85,
                 message="Сохраняем каталог"
             )
 
             cache.update({
-                "items": pets,
+                "items": items,
                 "updated": datetime.now(
                     timezone.utc
                 ).isoformat(timespec="seconds"),
@@ -325,11 +321,16 @@ def refresh_worker():
 
         save_cache()
 
+        message = f"Загружено предметов: {len(items)}"
+
+        if errors:
+            message += ". Некоторые разделы не загрузились."
+
         with lock:
             status.update(
                 running=False,
                 progress=100,
-                message=f"Загружено питомцев: {len(pets)}"
+                message=message
             )
 
     except Exception as error:
