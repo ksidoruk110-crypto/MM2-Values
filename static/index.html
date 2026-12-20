@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160d12">
+<title>MM2 Values — Trading Assistant</title>
+
+<style>
+:root{
+ --bg:#100b10;
+ --panel:#1b121a;
+ --card:#251821;
+ --line:#422532;
+ --red:#d83b55;
+ --gold:#e5b65c;
+ --text:#fff3f2;
+ --muted:#a9949d;
+ --green:#65d6a0;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 50% -20%,#592033 0%,transparent 55%),
+ var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ padding:22px 6%;
+ border-bottom:1px solid var(--line);
+ background:#160e15dd;
+ position:sticky;
+ top:0;
+ z-index:5;
+ backdrop-filter:blur(15px);
+}
+.top{
+ max-width:1250px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.logo{
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+.logo span{color:var(--red)}
+.logo small{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:3px;
+ margin-top:5px;
+}
+nav{display:flex;gap:8px}
+button{
+ border:1px solid var(--line);
+ background:var(--card);
+ color:var(--text);
+ border-radius:11px;
+ padding:11px 16px;
+ cursor:pointer;
+ font-weight:700;
+ transition:.2s;
+}
+button:hover{border-color:var(--gold);transform:translateY(-1px)}
+button.active{
+ background:var(--red);
+ border-color:var(--red);
+}
+main{
+ max-width:1250px;
+ padding:30px 20px 70px;
+ margin:auto;
+}
+.hero{
+ padding:32px;
+ border:1px solid var(--line);
+ border-radius:22px;
+ background:linear-gradient(120deg,#351622,#21141e 65%,#302019);
+ margin-bottom:25px;
+ position:relative;
+ overflow:hidden;
+}
+.hero:after{
+ content:"MM2";
+ position:absolute;
+ right:20px;
+ top:0;
+ font-size:100px;
+ font-weight:900;
+ color:#ffffff08;
+}
+.hero h1{font-size:clamp(28px,5vw,43px);margin:0 0 10px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#c8aeb7;margin:0}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-top:24px;
+}
+.stat{
+ background:#160e18aa;
+ border:1px solid #633044;
+ border-radius:13px;
+ padding:15px;
+}
+.stat b{font-size:23px;color:var(--gold);display:block}
+.stat small{color:var(--muted)}
+.tabs{
+ display:flex;
+ gap:9px;
+ margin-bottom:20px;
+ flex-wrap:wrap;
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:20px;
+}
+.toolbar{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:18px;
+}
+input,select{
+ background:#120d13;
+ border:1px solid var(--line);
+ border-radius:10px;
+ color:var(--text);
+ padding:12px 14px;
+ outline:none;
+ min-width:150px;
+}
+input:focus,select:focus{border-color:var(--gold)}
+#search{flex:1;min-width:220px}
+h2{margin:0 0 17px;font-size:21px}
+.categories{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:20px;
+}
+.category{
+ padding:9px 13px;
+ font-size:12px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(185px,1fr));
+ gap:13px;
+}
+.item{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:15px;
+ padding:14px;
+ min-width:0;
+ transition:.2s;
+}
+.item:hover{transform:translateY(-3px);border-color:#a34a62}
+.picture{
+ height:125px;
+ border-radius:11px;
+ background:linear-gradient(145deg,#321c29,#171019);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin-bottom:12px;
+ overflow:hidden;
+}
+.picture img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+.placeholder{font-size:42px}
+.item-name{font-weight:800;font-size:15px;margin-bottom:8px}
+.rarity{
+ display:inline-block;
+ padding:5px 8px;
+ border-radius:7px;
+ font-size:10px;
+ font-weight:800;
+ background:#44303b;
+ color:#e7c7d1;
+}
+.value{
+ color:var(--gold);
+ font-size:19px;
+ font-weight:900;
+ margin-top:11px;
+}
+.details{
+ color:var(--muted);
+ font-size:12px;
+ margin-top:7px;
+}
+.empty{
+ text-align:center;
+ padding:55px 15px;
+ color:var(--muted);
+}
+.trade-layout{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
+}
+.trade-box{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:16px;
+}
+.trade-box h3{margin:0 0 12px}
+.trade-list{
+ min-height:100px;
+ border:1px dashed #634050;
+ border-radius:10px;
+ padding:10px;
+ margin-top:12px;
+ color:var(--muted);
+ font-size:13px;
+}
+.trade-row{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ padding:7px 0;
+ border-bottom:1px solid var(--line);
+}
+.trade-row button{padding:3px 8px}
+.trade-total{
+ color:var(--gold);
+ font-weight:900;
+ margin-top:12px;
+}
+.notice{
+ color:var(--muted);
+ font-size:12px;
+ margin-top:17px;
+ line-height:1.6;
+}
+footer{
+ text-align:center;
+ color:var(--muted);
+ padding:30px;
+ border-top:1px solid var(--line);
+ font-size:12px;
+}
+.hidden{display:none!important}
+@media(max-width:650px){
+ header{padding:15px}
+ main{padding:20px 12px 50px}
+ .hero{padding:23px}
+ .stats{grid-template-columns:1fr 1fr}
+ .trade-layout{grid-template-columns:1fr}
+ nav{width:100%}
+ nav button{flex:1}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="top">
+  <div class="logo">MM2<span> VALUES</span>
+   <small>TRADING ASSISTANT</small>
+  </div>
+  <nav>
+   <button class="active" id="valuesTab" onclick="showPage('values')">Каталог</button>
+   <button id="tradesTab" onclick="showPage('trades')">Трейды</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>MURDER MYSTERY <span>2</span></h1>
+  <p>Каталог предметов, редкости и коллекции MM2</p>
+  <div class="stats">
+   <div class="stat"><b id="totalCount">0</b><small>Предметов</small></div>
+   <div class="stat"><b id="petCount">0</b><small>Питомцев</small></div>
+   <div class="stat"><b id="status">Ожидание</b><small>Статус каталога</small></div>
+  </div>
+ </section>
+
+ <section id="valuesPage" class="panel">
+  <h2>Каталог предметов</h2>
+  <div class="toolbar">
+   <input id="search" placeholder="🔎 Найти предмет..." oninput="renderItems()">
+   <select id="typeFilter" onchange="renderItems()">
+    <option value="all">Все типы</option>
+    <option value="Pets">Питомцы</option>
+    <option value="Other">Другие предметы</option>
+   </select>
+   <select id="sortFilter" onchange="renderItems()">
+    <option value="high">Сначала дорогие</option>
+    <option value="low">Сначала дешёвые</option>
+    <option value="name">По названию</option>
+   </select>
+  </div>
+
+  <div class="categories" id="categories">
+   <button class="category active" data-rarity="all">Все редкости</button>
+   <button class="category" data-rarity="Unique">Unique</button>
+   <button class="category" data-rarity="Ancient">Ancient</button>
+   <button class="category" data-rarity="Godly">Godly</button>
+   <button class="category" data-rarity="Vintage">Vintage</button>
+   <button class="category" data-rarity="Legendary">Legendary</button>
+   <button class="category" data-rarity="Rare">Rare</button>
+   <button class="category" data-rarity="Uncommon">Uncommon</button>
+   <button class="category" data-rarity="Common">Common</button>
+  </div>
+
+  <div class="grid" id="itemsGrid">
+   <div class="empty" style="grid-column:1/-1">
+    Каталог загружается с сервера...
+   </div>
+  </div>
+  <div class="notice" id="catalogNotice">
+   Данные и значения будут загружаться с подключённого источника.
+  </div>
+ </section>
+
+ <section id="tradesPage" class="panel hidden">
+  <h2>Trade Assistant</h2>
+  <p class="notice">Добавляй предметы в обе стороны и сравнивай общие значения.</p>
+  <div class="trade-layout">
+   <div class="trade-box">
+    <h3>🟥 Ты отдаёшь</h3>
+    <input id="giveSearch" placeholder="Найти предмет..." oninput="renderTradeOptions('give')">
+    <select id="giveSelect"></select>
+    <button onclick="addTrade('give')">Добавить</button>
+    <div class="trade-list" id="giveList">Пока пусто</div>
+    <div class="trade-total" id="giveTotal">Итого: 0</div>
+   </div>
+   <div class="trade-box">
+    <h3>🟩 Ты получаешь</h3>
+    <input id="getSearch" placeholder="Найти предмет..." oninput="renderTradeOptions('get')">
+    <select id="getSelect"></select>
+    <button onclick="addTrade('get')">Добавить</button>
+    <div class="trade-list" id="getList">Пока пусто</div>
+    <div class="trade-total" id="getTotal">Итого: 0</div>
+   </div>
+  </div>
+  <div class="trade-box" style="margin-top:16px">
+   <h3>Результат сравнения</h3>
+   <div id="tradeResult">Добавь предметы для сравнения.</div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ MM2 VALUES · Community project · Not affiliated with Roblox
+</footer>
+
+<script>
+let allItems=[];
+let activeRarity='all';
+let giveItems=[];
+let getItems=[];
+
+function showPage(page){
+ document.getElementById('valuesPage').classList.toggle('hidden',page!=='values');
+ document.getElementById('tradesPage').classList.toggle('hidden',page!=='trades');
+ document.getElementById('valuesTab').classList.toggle('active',page==='values');
+ document.getElementById('tradesTab').classList.toggle('active',page==='trades');
+}
+
+document.querySelectorAll('.category').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  activeRarity=button.dataset.rarity;
+  renderItems();
+ });
+});
+
+function formatValue(value){
+ if(value===null||value===undefined||value==='')return '—';
+ return Number(value).toLocaleString('en-US');
+}
+
+function renderItems(){
+ const query=document.getElementById('search').value.toLowerCase();
+ const type=document.getElementById('typeFilter').value;
+ const sort=document.getElementById('sortFilter').value;
+
+ let filtered=allItems.filter(item=>{
+  const matchesName=(item.name||'').toLowerCase().includes(query);
+  const matchesRarity=activeRarity==='all'||item.rarity===activeRarity;
+  const matchesType=type==='all'||
+   (type==='Pets'&&item.category==='Pets')||
+   (type==='Other'&&item.category!=='Pets');
+  return matchesName&&matchesRarity&&matchesType;
+ });
+
+ filtered.sort((a,b)=>{
+  if(sort==='name')return a.name.localeCompare(b.name);
+  const av=Number(a.value)||0;
+  const bv=Number(b.value)||0;
+  return sort==='high'?bv-av:av-bv;
+ });
+
+ const grid=document.getElementById('itemsGrid');
+
+ if(!filtered.length){
+  grid.innerHTML='<div class="empty" style="grid-column:1/-1">Ничего не найдено</div>';
+  return;
+ }
+
+ grid.innerHTML=filtered.map(item=>{
+  const image=item.image
+   ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.style.display='none'">`
+   : '<div class="placeholder">🎁</div>';
+
+  return `
+   <article class="item">
+    <div class="picture">${image}</div>
+    <div class="item-name">${escapeHtml(item.name)}</div>
+    <span class="rarity">${escapeHtml(item.rarity||'Unknown')}</span>
+    <div class="value">${formatValue(item.value)}</div>
+    <div class="details">${escapeHtml(item.category||'Item')}</div>
+    <button style="width:100%;margin-top:12px" onclick="quickAdd('${escapeHtml(item.id)}')">Добавить в трейд</button>
+   </article>`;
+ }).join('');
+}
+
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[char]));
+}
+
+function renderTradeOptions(side){
+ const search=document.getElementById(side+'Search').value.toLowerCase();
+ const select=document.getElementById(side+'Select');
+ const previous=select.value;
+
+ const options=allItems.filter(item=>
+  (item.name||'').toLowerCase().includes(search)
+ );
+
+ select.innerHTML=options.map(item=>
+  `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)} — ${formatValue(item.value)}</option>`
+ ).join('');
+
+ if(options.some(item=>String(item.id)===previous))select.value=previous;
+}
+
+function addTrade(side){
+ const select=document.getElementById(side+'Select');
+ const item=allItems.find(i=>String(i.id)===select.value);
+ if(!item)return;
+
+ const list=side==='give'?giveItems:getItems;
+ list.push(item);
+ renderTrades();
+}
+
+function quickAdd(id){
+ const item=allItems.find(i=>String(i.id)===String(id));
+ if(!item)return;
+ giveItems.push(item);
+ showPage('trades');
+ renderTrades();
+}
+
+function removeTrade(side,index){
+ if(side==='give')giveItems.splice(index,1);
+ else getItems.splice(index,1);
+ renderTrades();
+}
+
+function total(list){
+ return list.reduce((sum,item)=>sum+(Number(item.value)||0),0);
+}
+
+function renderTrades(){
+ ['give','get'].forEach(side=>{
+  const list=side==='give'?giveItems:getItems;
+  const container=document.getElementById(side+'List');
+
+  container.innerHTML=list.length?list.map((item,index)=>`
+   <div class="trade-row">
+    <span>${escapeHtml(item.name)} · ${formatValue(item.value)}</span>
+    <button onclick="removeTrade('${side}',${index})">×</button>
+   </div>`).join(''):'Пока пусто';
+
+  document.getElementById(side+'Total').textContent='Итого: '+formatValue(total(list));
+ });
+
+ const difference=total(getItems)-total(giveItems);
+ const result=document.getElementById('tradeResult');
+
+ if(!giveItems.length&&!getItems.length){
+  result.textContent='Добавь предметы для сравнения.';
+ }else{
+  result.innerHTML=difference>0
+   ? `Разница: <span style="color:var(--green)">+${formatValue(difference)}</span>`
+   : difference<0
+    ? `Разница: <span style="color:var(--red)">${formatValue(difference)}</span>`
+    : 'Общие значения равны.';
+ }
+}
+
+async function loadItems(){
+ try{
+  document.getElementById('status').textContent='Загрузка';
+
+  const response=await fetch('/api/items',{cache:'no-store'});
+  if(!response.ok)throw new Error('Сервер недоступен');
+
+  const data=await response.json();
+  allItems=Array.isArray(data.items)?data.items:[];
+
+  document.getElementById('totalCount').textContent=allItems.length;
+  document.getElementById('petCount').textContent=
+   allItems.filter(i=>i.category==='Pets').length;
+  document.getElementById('status').textContent='Онлайн';
+
+  renderItems();
+  renderTradeOptions('give');
+  renderTradeOptions('get');
+
+  document.getElementById('catalogNotice').textContent=
+   'Последнее обновление: '+(data.updated||'не указано');
+
+ }catch(error){
+  document.getElementById('status').textContent='Ожидание';
+  document.getElementById('itemsGrid').innerHTML=`
+   <div class="empty" style="grid-column:1/-1">
+    Сервер пока не подключён или каталог загружается.<br>
+    ${escapeHtml(error.message)}
+   </div>`;
+ }
+}
+
+loadItems();
+setInterval(loadItems,60000);
+</script>
+</body>
+</html>
