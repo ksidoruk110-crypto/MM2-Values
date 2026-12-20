@@ -1,8 +1,6 @@
 
 # -*- coding: utf-8 -*-
-"""MM2 VALUES — Flask backend.
-Data source: RBLXValue API v2.
-"""
+"""MM2 VALUES — Trading Assistant backend."""
 
 import json
 import os
@@ -24,13 +22,24 @@ app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="")
 
 _cache_lock = threading.Lock()
 _refresh_lock = threading.Lock()
-_cache = {"items": [], "updated": None, "source": "RBLXValue"}
-_refresh_state = {"running": False, "progress": 0, "message": "Ожидание"}
+
+_cache = {
+    "items": [],
+    "updated": None,
+    "source": "RBLXValue"
+}
+
+_refresh_state = {
+    "running": False,
+    "progress": 0,
+    "message": "Ожидание"
+}
 
 CURRENCY_NAMES = {
-    "coins", "diamonds", "snow tokens", "snowflake tokens",
-    "candies", "candies (2024)", "candies (2025)", "candies (2026)",
-    "candy", "tokens"
+    "coins", "diamonds", "snow tokens",
+    "snowflake tokens", "candies",
+    "candies (2024)", "candies (2025)",
+    "candies (2026)", "candy", "tokens"
 }
 
 
@@ -48,6 +57,7 @@ def load_cache():
 def save_cache():
     with _cache_lock:
         snapshot = dict(_cache)
+
     temp = CACHE_FILE.with_suffix(".tmp")
     temp.write_text(
         json.dumps(snapshot, ensure_ascii=False, indent=2),
@@ -59,7 +69,7 @@ def save_cache():
 def normalize_item(raw):
     item_type = str(raw.get("type") or "").strip().casefold()
 
-    # Разрешены только питомцы и прочие неоружейные предметы.
+    # В каталоге оставляем только питомцев и неоружейные предметы.
     if item_type not in {"pet", "pets", "misc"}:
         return None
 
@@ -67,7 +77,7 @@ def normalize_item(raw):
     if not name:
         return None
 
-    normalized_name = name.casefold().strip()
+    normalized_name = name.casefold()
     source_category = str(raw.get("category") or "").strip()
 
     if item_type in {"pet", "pets"}:
@@ -148,9 +158,10 @@ def fetch_category(category, session):
                 "limit": limit,
                 "offset": offset
             },
-            timeout=25,
+            timeout=25
         )
         response.raise_for_status()
+
         payload = response.json()
         page = payload.get("items", [])
 
@@ -177,8 +188,8 @@ def refresh_worker():
     try:
         if not API_KEY:
             raise RuntimeError(
-                "Не задан MM2_API_KEY. Добавь ключ в Render → Environment. "
-                "Не отправляй ключ в чат и не вставляй его в index.html."
+                "Не задан MM2_API_KEY. Добавь API-ключ "
+                "в Render → Environment."
             )
 
         with _cache_lock:
@@ -238,7 +249,7 @@ def refresh_worker():
                 "updated": datetime.now(
                     timezone.utc
                 ).astimezone().isoformat(timespec="seconds"),
-                "source": "RBLXValue",
+                "source": "RBLXValue"
             })
 
             _refresh_state.update(
@@ -290,20 +301,18 @@ def api_items():
         return jsonify({
             "items": _cache.get("items", []),
             "updated": _cache.get("updated"),
-            "source": "Data from rblxvalue.com",
+            "source": "Data from rblxvalue.com"
         })
 
 
 @app.get("/api/status")
 def api_status():
     with _cache_lock:
-        return jsonify(
-            dict(
-                _refresh_state,
-                updated=_cache.get("updated"),
-                count=len(_cache.get("items", []))
-            )
-        )
+        return jsonify(dict(
+            _refresh_state,
+            updated=_cache.get("updated"),
+            count=len(_cache.get("items", []))
+        ))
 
 
 @app.get("/api/progress")
