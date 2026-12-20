@@ -2,364 +2,545 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100b10">
-<title>MM2 Values — Trading Assistant</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d14">
+<title>MM2 Values</title>
 <style>
-:root{--bg:#100b10;--panel:#1b121a;--card:#251821;--line:#422532;--red:#d83b55;--gold:#e5b65c;--text:#fff3f2;--muted:#a9949d;--green:#65d6a0;--blue:#8eb8ff}
+:root{--bg:#100b10;--panel:#1b121a;--card:#251821;--line:#482838;--text:#fff3f5;--muted:#b9a2ad;--accent:#d94b67;--accent2:#f0b95c;--green:#49d6a0;--red:#ff7185;--blue:#a8bfff}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#592033 0%,transparent 55%),var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at top,#402033 0,#100b10 58%);color:var(--text);font:15px/1.45 system-ui,Segoe UI,sans-serif;min-height:100vh}
 button,input,select{font:inherit}
-button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:11px;padding:11px 15px;cursor:pointer;font-weight:700;transition:.18s}
-button:hover{border-color:var(--gold)}
-button.active{background:var(--red);border-color:var(--red);color:white}
-button:disabled{opacity:.55;cursor:default}
-header{position:sticky;top:0;z-index:10;padding:15px 5%;border-bottom:1px solid var(--line);background:#160e15ed;backdrop-filter:blur(15px)}
-.top{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.logo{font-size:24px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px;margin-top:4px}
-nav{display:flex;gap:8px}
-main{max-width:1280px;padding:26px 20px 90px;margin:auto}
-.hero{padding:27px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#351622,#21141e 65%,#302019);margin-bottom:20px;position:relative;overflow:hidden}
-.hero:after{content:"MM2";position:absolute;right:20px;top:-8px;font-size:100px;font-weight:900;color:#ffffff08;pointer-events:none}
-.hero h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}.hero h1 span{color:var(--gold)}.hero p{color:#c8aeb7;margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;max-width:650px}
-.stat{background:#160e18aa;border:1px solid #633044;border-radius:13px;padding:12px}.stat b{font-size:21px;color:var(--gold);display:block}.stat small{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.section-head h2{margin:0;font-size:21px}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
-input,select{background:#120d13;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 13px;outline:none;min-width:0}
-input:focus,select:focus{border-color:var(--gold)}
-#search{flex:1;min-width:200px}
-.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px;margin-bottom:4px;scrollbar-width:thin}
-.filters button{white-space:nowrap;flex:0 0 auto;padding:9px 13px;font-size:12px}
-.subfilters{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 14px;scrollbar-width:thin}
-.subfilters button{white-space:nowrap;flex:0 0 auto;padding:8px 11px;font-size:11px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;min-width:0;display:flex;flex-direction:column}
-.item:hover{border-color:#a34a62}
-.picture{height:125px;border-radius:11px;background:linear-gradient(145deg,#321c29,#171019);display:flex;align-items:center;justify-content:center;margin-bottom:11px;overflow:hidden}
-.picture img{width:100%;height:100%;object-fit:contain}
-.placeholder{font-size:40px}
-.item-name{font-weight:800;font-size:14px;line-height:1.3;margin-bottom:8px;overflow-wrap:anywhere}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.rarity,.kind{display:inline-block;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:800;background:#44303b;color:#e7c7d1}
-.kind{background:#263345;color:#c5d9ff}
-.value{color:var(--gold);font-size:19px;font-weight:900;margin-top:10px}
-.details{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.45}
-.trend-up{color:var(--green)}.trend-down{color:#ff8795}.trend-stable{color:var(--blue)}
-.item .add{width:100%;margin-top:12px}
-.empty{text-align:center;padding:45px 12px;color:var(--muted);grid-column:1/-1}
-.notice{color:var(--muted);font-size:12px;margin-top:15px;line-height:1.55}
-.trade-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.trade-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}
-.trade-box h3{margin:0 0 12px}
-.trade-controls{display:grid;grid-template-columns:1fr auto;gap:8px}
-.trade-controls input{width:100%}
-.trade-select{width:100%;margin-top:8px}
-.trade-list{min-height:85px;border:1px dashed #634050;border-radius:10px;padding:10px;margin-top:12px;color:var(--muted);font-size:13px}
-.trade-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.trade-row span{overflow-wrap:anywhere}.trade-row-main{display:flex;align-items:center;gap:9px;min-width:0}.trade-thumb{width:34px;height:34px;object-fit:contain;flex:0 0 34px;border-radius:8px;background:#321c29}.currency-note{color:var(--muted);font-size:11px;margin-top:5px}.currency-icon{font-size:38px;line-height:1}
-.trade-row button{padding:3px 9px;flex:0 0 auto}
-.trade-total{color:var(--gold);font-weight:900;margin-top:12px}
-.result{margin-top:14px}
-footer{text-align:center;color:var(--muted);padding:25px;border-top:1px solid var(--line);font-size:12px}
+.app{max-width:1440px;margin:auto;padding:24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{font-size:27px;font-weight:900;letter-spacing:.5px}
+.brand span{color:var(--accent2)}
+.sub{color:var(--muted);font-size:13px}
+.btn,.tab,.filter{border:1px solid var(--line);background:#2b1b27;color:var(--text);padding:11px 16px;border-radius:15px;cursor:pointer;font-weight:700;transition:.15s}
+.btn:hover,.tab:hover,.filter:hover{border-color:var(--accent2)}
+.btn.primary,.tab.active,.filter.active{background:var(--accent);border-color:var(--accent);color:white}
+.btn:disabled{opacity:.5;cursor:wait}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+.side,.main,.tradebox{background:#1a121a;border:1px solid var(--line);border-radius:24px;padding:18px}
+.side h3{margin:4px 8px 14px}
+.nav{display:grid;gap:8px}
+.tab{text-align:left;background:transparent}
+.tips{margin-top:16px;background:#211722;border:1px solid var(--line);border-radius:18px;padding:15px;color:var(--muted)}
+.mainhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.mainhead h2{margin:0;font-size:23px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filter{padding:8px 13px;border-radius:999px;font-size:13px}
+.search{width:100%;padding:14px 16px;border-radius:15px;border:1px solid var(--line);background:#120d13;color:white;font-size:15px;margin-bottom:16px;outline:none}
+.search:focus{border-color:var(--accent2)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.item{background:linear-gradient(145deg,#30202c,#211720);border:1px solid #513044;border-radius:19px;padding:14px;min-width:0}
+.itemtop{display:flex;gap:12px;align-items:center}
+.pic{width:62px;height:62px;flex:none;border-radius:15px;background:#160f17;object-fit:contain}
+.name{font-weight:850;font-size:16px;overflow-wrap:anywhere}
+.rarity{color:var(--muted);font-size:12px}
+.value{font-size:22px;font-weight:900;margin:12px 0 2px;color:var(--accent2)}
+.meta{display:flex;flex-wrap:wrap;gap:7px;color:var(--muted);font-size:12px}
+.chip{background:#160f17;border:1px solid #392532;border-radius:999px;padding:4px 8px}
+.trend{color:var(--green)}
+.empty{color:var(--muted);padding:30px;text-align:center;grid-column:1/-1}
+.tradegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tradebox h3{margin-top:0}
+.pickrow{display:flex;gap:8px;margin:8px 0}
+.pickrow select{min-width:0;flex:1;background:#120d13;color:white;border:1px solid var(--line);border-radius:12px;padding:10px}
+.pickrow button{padding:9px 12px}
+.tradeitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.tradeiteminfo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.tradepicwrap{width:46px;height:46px;flex:none;border-radius:12px;background:#120d13;overflow:hidden;display:grid;place-items:center}
+.tradepic{width:100%;height:100%;object-fit:contain}
+.imgfallback{display:none;width:100%;height:100%;place-items:center;font-size:21px;background:#211720}
+.tradeitemtext{min-width:0;flex:1}
+.tradeitemname{font-weight:750;overflow-wrap:anywhere}
+.tradeitemcategory{font-size:11px;color:var(--muted)}
+.tradeitemvalue{font-size:13px;color:var(--accent2);font-weight:800;white-space:nowrap}
+.total{font-weight:900;margin-top:12px;color:var(--accent2)}
+.resultwin{color:var(--green);font-weight:900}
+.resultfair{color:var(--accent2);font-weight:900}
+.resultloss{color:var(--red);font-weight:900}
+.status{color:var(--muted);font-size:13px}
 .hidden{display:none!important}
 .mobilebar{display:none}
-@media(max-width:700px){
- header{padding:12px 13px}.top{flex-wrap:wrap}.logo{font-size:21px}header nav{width:100%}header nav button{flex:1}
- main{padding:17px 11px 95px}.hero{padding:21px}.hero:after{font-size:72px;right:7px}
- .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:9px}.stat b{font-size:17px}.stat small{font-size:10px}
- .panel{padding:13px}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar #search{grid-column:1/-1;min-width:0;width:100%}.toolbar select{width:100%}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item{padding:9px}.picture{height:105px}.item-name{font-size:12px}.value{font-size:17px}.item .add{font-size:11px;padding:9px 5px}
- .trade-layout{grid-template-columns:1fr}.section-head h2{font-size:18px}
- .mobilebar{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#160e15ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);justify-content:space-around}
- .mobilebar button{flex:1;border:0;background:transparent;color:var(--muted);font-size:13px;padding:10px}
- .mobilebar button.active{color:#fff;background:#d83b55}
+.loader{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,7,12,.97);backdrop-filter:blur(18px);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+.loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loaderbox{width:min(430px,100%);padding:30px 25px;border:1px solid #603448;border-radius:27px;background:linear-gradient(145deg,#2b1b29,#160f17);box-shadow:0 20px 80px #0009;text-align:center}
+.loaderlogo{font-size:34px;font-weight:950;letter-spacing:1px}
+.loaderlogo span{color:var(--accent2)}
+.loadingsub{color:var(--muted);font-size:13px;margin-top:2px}
+.loaderorb{width:65px;height:65px;margin:27px auto 18px;border-radius:50%;border:4px solid #4a2d40;border-top-color:var(--accent);border-right-color:var(--accent2);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loadstage{font-size:14px;font-weight:700;min-height:42px;display:flex;align-items:center;justify-content:center}
+.progressline{height:12px;background:#120d13;border-radius:20px;overflow:hidden;margin:17px 0 10px;border:1px solid #4a2d40}
+.progressfill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#c83b5a,#ed9c61,#f0c66d);transition:width .35s ease}
+.progressinfo{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.loadingnote{font-size:12px;color:#a78c9a;margin-top:19px}
+.loadererror{color:var(--red);font-size:13px;margin-top:12px}
+.loader.retry .loaderorb{animation:none;border-color:var(--red)}
+@media(max-width:900px){
+ .app{padding:14px 12px 90px}
+ .layout{display:block}
+ .side{display:none}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main{padding:14px;border-radius:20px}
+ .top{margin-bottom:14px}
+ .brand{font-size:23px}
+ .tradegrid{grid-template-columns:1fr}
+ .mobilebar{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#1a111aed;backdrop-filter:blur(16px);border-top:1px solid var(--line);justify-content:space-around}
+ .mobilebar button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:8px 12px}
+ .mobilebar button.active{color:#fff;background:#a83250}
+ .mainhead h2{font-size:20px}
+ .btn{padding:10px 12px}
+ .pic{width:54px;height:54px}
+ .value{font-size:20px}
 }
-@media(max-width:360px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.picture{height:88px}.item{padding:7px}.rarity,.kind{font-size:9px;padding:4px 6px}}
+@media(max-width:430px){
+ .cards{grid-template-columns:1fr}
+ .item{padding:13px}
+ .top .sub{max-width:180px}
+ .filters{gap:6px}
+ .filter{padding:7px 10px}
+ .loaderbox{padding:25px 19px}
+}
 </style>
 </head>
 <body>
-<header>
- <div class="top">
-  <div class="logo">MM2<span> VALUES</span><small>TRADING ASSISTANT</small></div>
-  <nav><button class="active" id="valuesTab" onclick="showPage('values')">Каталог</button><button id="tradesTab" onclick="showPage('trades')">Трейды</button></nav>
+
+<div class="loader" id="loader">
+ <div class="loaderbox" id="loaderbox">
+  <div class="loaderlogo">MM2 <span>VALUES</span></div>
+  <div class="loadingsub">Trading Assistant · Murder Mystery 2</div>
+  <div class="loaderorb"></div>
+  <div class="loadstage" id="loadstage">Подключаемся к серверу...</div>
+  <div class="progressline"><div class="progressfill" id="progressfill"></div></div>
+  <div class="progressinfo">
+   <span id="loadpercent">0%</span>
+   <span id="loadseconds">0.0 сек</span>
+  </div>
+  <div class="loadingnote" id="loadingnote">Получаем данные. Пожалуйста, подожди.</div>
+  <div class="loadererror" id="loadererror"></div>
  </div>
-</header>
-<main>
- <section class="hero">
-  <h1>MURDER MYSTERY <span>2</span></h1>
-  <p>Каталог питомцев и неоружейных коллекционных предметов</p>
-  <div class="stats">
-   <div class="stat"><b id="totalCount">0</b><small>Предметов</small></div>
-   <div class="stat"><b id="petCount">0</b><small>Питомцев</small></div>
-   <div class="stat"><b id="status">Загрузка</b><small>Статус</small></div>
+</div>
+
+<div class="app">
+ <header class="top">
+  <div>
+   <div class="brand">MM2 <span>VALUES</span></div>
+   <div class="sub">Trading Assistant · Murder Mystery 2 Values</div>
   </div>
- </section>
- <section id="valuesPage" class="panel">
-  <div class="section-head"><h2>Каталог</h2><button id="refreshBtn" onclick="refreshData()">↻ Обновить</button></div>
-  <div class="toolbar">
-   <input id="search" placeholder="🔎 Найти предмет..." oninput="renderItems()">
-   <select id="typeFilter" onchange="setType(this.value)">
-    <option value="all">Все категории</option><option value="Pets">Питомцы</option><option value="Other">Другие предметы</option><option value="Currencies">Валюты</option>
-   </select>
-   <select id="sortFilter" onchange="renderItems()"><option value="high">Сначала дорогие</option><option value="low">Сначала дешёвые</option><option value="name">По названию</option></select>
-  </div>
-  <div class="filters" id="categoryButtons">
-   <button class="active" data-type="all" onclick="setType('all')">Все</button>
-   <button data-type="Pets" onclick="setType('Pets')">Петы</button>
-   <button data-type="Other" onclick="setType('Other')">Предметы</button>
-   <button data-type="Currencies" onclick="setType('Currencies')">Currencies</button>
-  </div>
-  <div class="subfilters" id="rarityButtons">
-   <button class="active" data-rarity="all" onclick="setRarity('all')">Все редкости</button>
-   <button data-rarity="Unique" onclick="setRarity('Unique')">Unique</button>
-   <button data-rarity="Ancient" onclick="setRarity('Ancient')">Ancient</button>
-   <button data-rarity="Godly" onclick="setRarity('Godly')">Godly</button>
-   <button data-rarity="Vintage" onclick="setRarity('Vintage')">Vintage</button>
-   <button data-rarity="Legendary" onclick="setRarity('Legendary')">Legendary</button>
-   <button data-rarity="Rare" onclick="setRarity('Rare')">Rare</button>
-   <button data-rarity="Uncommon" onclick="setRarity('Uncommon')">Uncommon</button>
-   <button data-rarity="Common" onclick="setRarity('Common')">Common</button>
-  </div>
-  <div class="grid" id="itemsGrid"><div class="empty">Каталог загружается с сервера...</div></div>
-  <div class="notice" id="catalogNotice">Цены, спрос и тренд показываются только если источник данных их предоставляет.</div>
- </section>
- <section id="tradesPage" class="panel hidden">
-  <div class="section-head"><h2>Trade Assistant</h2><button onclick="clearTrades()">Очистить</button></div>
-  <p class="notice">Добавляй питомцев и другие разрешённые коллекционные предметы в обе стороны обмена.</p>
-  <div class="trade-layout">
-   <div class="trade-box"><h3>🟥 Ты отдаёшь</h3><div class="trade-controls"><input id="giveSearch" placeholder="Найти..." oninput="renderTradeOptions('give')"><button onclick="addTrade('give')">Добавить</button></div><select class="trade-select" id="giveSelect"></select><div class="trade-list" id="giveList">Пока пусто</div><div class="trade-total" id="giveTotal">Итого: 0</div></div>
-   <div class="trade-box"><h3>🟩 Ты получаешь</h3><div class="trade-controls"><input id="getSearch" placeholder="Найти..." oninput="renderTradeOptions('get')"><button onclick="addTrade('get')">Добавить</button></div><select class="trade-select" id="getSelect"></select><div class="trade-list" id="getList">Пока пусто</div><div class="trade-total" id="getTotal">Итого: 0</div></div>
-  </div>
-  <div class="trade-box result"><h3>Результат сравнения</h3><div id="tradeResult">Добавь предметы для сравнения.</div></div>
- </section>
-</main>
-<footer>MM2 VALUES · Data from rblxvalue.com · Community project · Not affiliated with Roblox</footer>
-<nav class="mobilebar"><button class="active" id="mobileValues" onclick="showPage('values')">◈ Каталог</button><button id="mobileTrades" onclick="showPage('trades')">⇄ Трейды</button></nav>
+  <button class="btn primary" id="refresh">↻ Обновить цены</button>
+ </header>
+
+ <div class="layout">
+  <aside class="side">
+   <h3>Разделы</h3>
+   <div class="nav">
+    <button class="tab active" data-view="values">◈ Ценности</button>
+    <button class="tab" data-view="trades">⇄ Трейды</button>
+   </div>
+   <div class="tips">
+    <b>Источник данных</b><br>
+    <span class="sub">rblxvalue.com</span>
+   </div>
+   <div class="tips">
+    <b>MM2 VALUES</b><br>
+    <span class="sub">Питомцы, валюты и неоружейные коллекционные предметы.</span>
+   </div>
+  </aside>
+
+  <main class="main">
+   <section id="valuesView">
+    <div class="mainhead">
+     <h2>Ценности предметов</h2>
+     <span class="status" id="status">Загрузка…</span>
+    </div>
+    <div class="filters" id="filters"></div>
+    <input class="search" id="search" placeholder="Поиск предмета MM2…">
+    <div class="cards" id="cards">
+     <div class="empty">Подключаемся к серверу...</div>
+    </div>
+   </section>
+
+   <section id="tradesView" class="hidden">
+    <div class="mainhead">
+     <h2>Калькулятор трейдов</h2>
+     <button class="btn" id="clear">Очистить</button>
+    </div>
+    <div class="tradegrid">
+     <div class="tradebox">
+      <h3>Ты отдаёшь</h3>
+      <div class="pickrow">
+       <select id="giveSelect"></select>
+       <button class="btn primary" id="addGive">Добавить</button>
+      </div>
+      <div id="giveList"></div>
+      <div class="total" id="giveTotal">Итого: 0</div>
+     </div>
+     <div class="tradebox">
+      <h3>Ты получаешь</h3>
+      <div class="pickrow">
+       <select id="getSelect"></select>
+       <button class="btn primary" id="addGet">Добавить</button>
+      </div>
+      <div id="getList"></div>
+      <div class="total" id="getTotal">Итого: 0</div>
+     </div>
+    </div>
+    <div class="tips" id="tradeResult">Добавь предметы с обеих сторон, чтобы сравнить стоимость.</div>
+   </section>
+  </main>
+ </div>
+
+ <div class="tips" id="tip">Совет появится после загрузки предметов.</div>
+</div>
+
+<nav class="mobilebar">
+ <button class="active" data-view="values">◈ Ценности</button>
+ <button data-view="trades">⇄ Трейды</button>
+</nav>
+
 <script>
-let allItems=[],activeType='all',activeRarity='all',giveItems=[],getItems=[];
+const categories=['Все','Питомцы','Другие предметы','Валюты'];
+const categoryMap={
+ 'Все':'all',
+ 'Питомцы':'Pets',
+ 'Другие предметы':'Other',
+ 'Валюты':'Currencies'
+};
+
+let allItems=[];
+let activeCategory='Все';
+let give=[];
+let get=[];
+let tipTimer=null;
+let loadingTimer=null;
+let pollTimer=null;
+let loadingStarted=0;
+let loadingActive=false;
 
 const currencyFallbacks=[
- {id:'currency-coins',name:'Coins',category:'Currencies',rarity:'Currency',value:null,demand:null,trend:'',image:'',icon:'🪙',is_currency:true,description:'Обычная игровая валюта MM2'},
- {id:'currency-diamonds',name:'Diamonds',category:'Currencies',rarity:'Currency',value:null,demand:null,trend:'',image:'',icon:'💎',is_currency:true,description:'Премиальная игровая валюта MM2'},
- {id:'currency-snow-tokens',name:'Snow Tokens',category:'Currencies',rarity:'Event currency',value:null,demand:null,trend:'',image:'',icon:'❄️',is_currency:true,description:'Сезонная валюта зимних событий'},
- {id:'currency-candies',name:'Event Candies',category:'Currencies',rarity:'Event currency',value:null,demand:null,trend:'',image:'',icon:'🍬',is_currency:true,description:'Сезонная валюта хэллоуинских событий'}
+ {id:'currency-coins',name:'Coins',category:'Currencies',rarity:'Валюта',value:null,demand:null,trend:'',image:'',icon:'🪙',is_currency:true,description:'Обычная игровая валюта MM2'},
+ {id:'currency-diamonds',name:'Diamonds',category:'Currencies',rarity:'Валюта',value:null,demand:null,trend:'',image:'',icon:'💎',is_currency:true,description:'Игровая валюта MM2'},
+ {id:'currency-snow-tokens',name:'Snow Tokens',category:'Currencies',rarity:'Событие',value:null,demand:null,trend:'',image:'',icon:'❄️',is_currency:true,description:'Сезонная валюта зимних событий'},
+ {id:'currency-candies',name:'Event Candies',category:'Currencies',rarity:'Событие',value:null,demand:null,trend:'',image:'',icon:'🍬',is_currency:true,description:'Сезонная валюта событий'}
 ];
 
-const imageCache=new Map();
+const tips=[
+ 'ТРЕЙД: сравнивай не только Value, но и Demand — дорогой предмет может быть сложнее обменять.',
+ 'ТРЕЙД: перед подтверждением ещё раз проверь каждый предмет с обеих сторон.',
+ 'ТРЕЙД: не торопись, даже если игрок пишет, что предложение действует только несколько секунд.',
+ 'ТРЕЙД: если не уверен в стоимости предмета, лучше сначала проверить свежие данные.',
+ 'ТРЕЙД: не соглашайся на обещания добавить предмет после завершения обмена.',
+ 'ТРЕЙД: спрос помогает понять, насколько легко будет найти следующего обменщика.',
+ 'ТРЕЙД: уточняй точное название предмета — похожие предметы легко перепутать.',
+ 'ТРЕЙД: если игрок меняет условия прямо перед подтверждением, остановись и проверь всё заново.',
+ 'ТРЕЙД: не обязательно принимать каждый оффер. Можно спокойно подождать более подходящего.',
+ 'ТРЕЙД: не сообщай пароль и коды подтверждения ради обмена или подарка.',
+ 'MM2: редкость и стоимость — разные показатели. Смотри на оба значения.',
+ 'MM2: предмет с высоким спросом иногда проще обменять, чем предмет с похожей стоимостью, но низким спросом.',
+ 'MM2: сезонные предметы могут меняться в цене после окончания события.',
+ 'MM2: сравнивай предложения нескольких игроков, а не ориентируйся на один случайный оффер.',
+ 'MM2: цены на сайте являются ориентиром, а не гарантией конкретного предложения.',
+ 'БЕЗОПАСНОСТЬ: не переходи по подозрительным ссылкам ради бесплатных предметов.',
+ 'БЕЗОПАСНОСТЬ: не вводи пароль Roblox на сторонних сайтах с обещанием подарков.',
+ 'БЕЗОПАСНОСТЬ: если предложение кажется слишком хорошим, перепроверь его и не торопись.'
+];
 
-function safeImage(url){
- try{
-  const u=new URL(url,location.href);
-  return u.protocol==='https:'?u.href:'';
- }catch(_){return '';}
+let tipPool=[];
+
+function nextTip(){
+ if(!tipPool.length)tipPool=[...tips].sort(()=>Math.random()-.5);
+ const t=tipPool.pop();
+ document.querySelector('#tip').textContent=t;
+ clearTimeout(tipTimer);
+ tipTimer=setTimeout(nextTip,t.length<105?6000:10000);
 }
 
-function imageMarkup(item,small=false){
- const url=safeImage(item.image||'');
- if(url){
-  imageCache.set(url,true);
-  return `<img class="${small?'trade-thumb':''}" src="${escapeHtml(url)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=\"placeholder\">${item.icon||'🎁'}</span>')">`;
+function fmt(n){
+ if(n===null||n===undefined||n===''||!Number.isFinite(Number(n)))return '—';
+ n=Number(n);
+ if(n===0)return '0';
+ const units=[['T',1e12],['B',1e9],['M',1e6],['K',1e3]];
+ for(const [s,d] of units){
+  if(Math.abs(n)>=d){
+   const v=n/d;
+   const digits=Math.abs(v)>=100?0:Math.abs(v)>=10?1:2;
+   return v.toFixed(digits).replace(/\.?0+$/,'')+s;
+  }
  }
- return `<span class="placeholder">${item.icon||'🎁'}</span>`;
+ return String(Math.round(n));
 }
 
-function showPage(page){
- document.getElementById('valuesPage').classList.toggle('hidden',page!=='values');
- document.getElementById('tradesPage').classList.toggle('hidden',page!=='trades');
- ['valuesTab','mobileValues'].forEach(id=>document.getElementById(id).classList.toggle('active',page==='values'));
- ['tradesTab','mobileTrades'].forEach(id=>document.getElementById(id).classList.toggle('active',page==='trades'));
- window.scrollTo({top:0,behavior:'smooth'});
+function val(x){
+ return Number(x?.value)||0;
 }
 
-function setType(type){
- activeType=type;
- document.getElementById('typeFilter').value=type;
- document.querySelectorAll('#categoryButtons button').forEach(
-  b=>b.classList.toggle('active',b.dataset.type===type)
- );
- renderItems();
-}
-
-function setRarity(rarity){
- activeRarity=rarity;
- document.querySelectorAll('#rarityButtons button').forEach(
-  b=>b.classList.toggle('active',b.dataset.rarity===rarity)
- );
- renderItems();
-}
-
-function escapeHtml(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
 }
 
-function formatValue(value){
- if(value===null||value===undefined||value==='')return '—';
- const n=Number(value);
- return Number.isFinite(n)?n.toLocaleString('en-US'):escapeHtml(value);
+function imageMarkup(x,large=false){
+ const cls=large?'pic':'tradepic';
+ const wrap=large?'':'<span class="tradepicwrap">';
+ const end=large?'':'</span>';
+ const url=String(x.image||'');
+ const image=url.startsWith('https://')
+  ?`<img class="${cls}" src="${esc(url)}" alt="${esc(x.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`
+  :'';
+ return `${wrap}${image}<span class="imgfallback" style="${image?'':'display:grid'}">${esc(x.icon||'🎁')}</span>${end}`;
 }
 
-function getTrend(item){
- const raw=String(item.trend||item.stability||'').toLowerCase();
- if(/rise|up|рост/.test(raw))return ['Растёт','trend-up'];
- if(/declin|down|fall|пад/.test(raw))return ['Падает','trend-down'];
- if(/stable|стабил/.test(raw))return ['Стабильно','trend-stable'];
- return [item.trend||'Не указано',''];
-}
-
-function renderItems(){
- const query=document.getElementById('search').value.trim().toLowerCase();
- const sort=document.getElementById('sortFilter').value;
-
- let filtered=allItems.filter(item=>{
-  const cat=item.category||'Other';
-  const typeOk=activeType==='all'||cat===activeType;
-  const rarityOk=cat==='Currencies'||activeRarity==='all'||
-   String(item.rarity||'').toLowerCase()===activeRarity.toLowerCase();
-  return typeOk&&rarityOk&&String(item.name||'').toLowerCase().includes(query);
- });
-
- filtered.sort((a,b)=>{
-  if(sort==='name')return String(a.name||'').localeCompare(String(b.name||''));
-  const av=Number(a.value)||0;
-  const bv=Number(b.value)||0;
-  return sort==='low'?av-bv:bv-av;
- });
-
- const grid=document.getElementById('itemsGrid');
-
- if(!filtered.length){
-  grid.innerHTML='<div class="empty">Предметов в этой категории пока нет.</div>';
-  return;
- }
-
- grid.innerHTML=filtered.map(item=>{
-  const image=imageMarkup(item);
-  const trend=getTrend(item);
-  const demand=item.demand===null||item.demand===undefined||item.demand===''
-   ?'Не указано'
-   :(String(item.demand).includes('/')?item.demand:`${item.demand}/10`);
-
-  return `<article class="item">
-   <div class="picture">${image}</div>
-   <div class="item-name">${escapeHtml(item.name)}</div>
-   <div class="tags">
-    <span class="rarity">${escapeHtml(item.rarity||'Редкость не указана')}</span>
-    <span class="kind">${escapeHtml(item.category||'Other')}</span>
-   </div>
-   <div class="value">${item.is_currency?'Не оценивается':formatValue(item.value)}</div>
-   <div class="details">${
-    item.is_currency
-     ?escapeHtml(item.description||'Игровая валюта')
-     :`Demand: ${escapeHtml(demand)}<br>Тренд: <span class="${trend[1]}">${escapeHtml(trend[0])}</span>`
-   }</div>
-   ${
-    item.is_currency
-     ?'<div class="currency-note">Не участвует в сравнении трейдов</div>'
-     :`<button class="add" onclick="quickAdd('${escapeHtml(item.id)}')">Добавить в трейд</button>`
-   }
-  </article>`;
- }).join('');
-}
-
-function allowedForTrade(item){
- return !item.is_currency&&['Pets','Other'].includes(item.category||'Other');
-}
-
-function renderTradeOptions(side){
- const search=document.getElementById(side+'Search').value.toLowerCase();
- const select=document.getElementById(side+'Select');
- const previous=select.value;
-
- const options=allItems.filter(
-  i=>allowedForTrade(i)&&String(i.name||'').toLowerCase().includes(search)
- );
-
- select.innerHTML=options.map(
-  i=>`<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)} — ${formatValue(i.value)}</option>`
+function renderFilters(){
+ document.querySelector('#filters').innerHTML=categories.map(c=>
+  `<button class="filter ${c===activeCategory?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`
  ).join('');
 
- if(options.some(i=>String(i.id)===previous))select.value=previous;
+ document.querySelectorAll('[data-cat]').forEach(b=>{
+  b.onclick=()=>{
+   activeCategory=b.dataset.cat;
+   renderFilters();
+   renderCards();
+  };
+ });
 }
 
-function addTrade(side){
- const id=document.getElementById(side+'Select').value;
- const item=allItems.find(i=>String(i.id)===id);
- if(!item)return;
+function renderCards(){
+ const q=document.querySelector('#search').value.toLowerCase();
 
- (side==='give'?giveItems:getItems).push(item);
- renderTrades();
-}
-
-function quickAdd(id){
- const item=allItems.find(i=>String(i.id)===String(id));
- if(!item)return;
-
- giveItems.push(item);
- showPage('trades');
- renderTrades();
-}
-
-function removeTrade(side,index){
- (side==='give'?giveItems:getItems).splice(index,1);
- renderTrades();
-}
-
-function total(list){
- return list.reduce((sum,item)=>sum+(Number(item.value)||0),0);
-}
-
-function renderTrades(){
- ['give','get'].forEach(side=>{
-  const list=side==='give'?giveItems:getItems;
-
-  document.getElementById(side+'List').innerHTML=list.length
-   ?list.map((item,index)=>`
-    <div class="trade-row">
-     <div class="trade-row-main">
-      ${imageMarkup(item,true)}
-      <span>${escapeHtml(item.name)} · ${formatValue(item.value)}</span>
-     </div>
-     <button onclick="removeTrade('${side}',${index})">×</button>
-    </div>
-   `).join('')
-   :'Пока пусто';
-
-  document.getElementById(side+'Total').textContent=
-   'Итого: '+formatValue(total(list));
+ const list=allItems.filter(x=>
+  (activeCategory==='Все'||x.category===categoryMap[activeCategory])&&
+  String(x.name||'').toLowerCase().includes(q)
+ ).sort((a,b)=>{
+  if(a.is_currency!==b.is_currency)return a.is_currency?1:-1;
+  return val(b)-val(a);
  });
 
- const diff=total(getItems)-total(giveItems);
- const result=document.getElementById('tradeResult');
+ document.querySelector('#cards').innerHTML=list.map(x=>{
+  const demand=x.demand===null||x.demand===undefined
+   ?'—':`${x.demand}/10`;
 
- if(!giveItems.length&&!getItems.length){
-  result.textContent='Добавь предметы для сравнения.';
- }else if(diff>0){
-  result.innerHTML=`Разница: <b class="trend-up">+${formatValue(diff)}</b>`;
- }else if(diff<0){
-  result.innerHTML=`Разница: <b class="trend-down">${formatValue(diff)}</b>`;
- }else{
-  result.textContent='Общие значения равны.';
+  const trend=String(x.trend||'').toLowerCase();
+  let trendLabel='Не указано';
+  let trendClass='';
+
+  if(/rise|up|рост/.test(trend)){
+   trendLabel='Растёт';
+   trendClass='trend';
+  }else if(/declin|down|fall|пад/.test(trend)){
+   trendLabel='Падает';
+  }else if(/stable|стабил/.test(trend)){
+   trendLabel='Стабильно';
+  }else if(x.trend){
+   trendLabel=x.trend;
+  }
+
+  return `<article class="item">
+   <div class="itemtop">
+    ${imageMarkup(x,true)}
+    <div>
+     <div class="name">${esc(x.name)}</div>
+     <div class="rarity">${esc(x.rarity||'Предмет')} · ${esc(x.category||'Other')}</div>
+    </div>
+   </div>
+   <div class="value">${x.is_currency?'Не оценивается':fmt(x.value)}</div>
+   <div class="meta">
+    <span class="chip">Demand ${x.is_currency?'—':esc(demand)}</span>
+    <span class="chip ${trendClass}">${x.is_currency?'Валюта':esc(trendLabel)}</span>
+   </div>
+  </article>`;
+ }).join('')||'<div class="empty">Ничего не найдено</div>';
+
+ fillSelects();
+}
+
+function tradeableItems(){
+ return allItems.filter(x=>
+  !x.is_currency&&['Pets','Other'].includes(x.category||'Other')
+ ).sort((a,b)=>val(b)-val(a));
+}
+
+function fillSelects(){
+ const sorted=tradeableItems();
+
+ for(const id of ['giveSelect','getSelect']){
+  const el=document.getElementById(id);
+  const old=el.value;
+
+  el.innerHTML=sorted.map((x,index)=>
+   `<option value="${index}">${esc(x.name)} · ${esc(x.category||'Предмет')} · ${fmt(val(x))}</option>`
+  ).join('');
+
+  if(old&&sorted[Number(old)])el.value=old;
  }
 }
 
-function clearTrades(){
- giveItems=[];
- getItems=[];
- renderTrades();
+function tradeRender(){
+ for(const [side,arr] of [['give',give],['get',get]]){
+  document.querySelector('#'+side+'List').innerHTML=arr.map((x,i)=>
+   `<div class="tradeitem">
+    <div class="tradeiteminfo">
+     ${imageMarkup(x,false)}
+     <div class="tradeitemtext">
+      <div class="tradeitemname">${esc(x.name)}</div>
+      <div class="tradeitemcategory">${esc(x.category||'Предмет')}</div>
+     </div>
+    </div>
+    <span class="tradeitemvalue">${fmt(val(x))}</span>
+    <button class="btn" data-remove="${side}:${i}" aria-label="Удалить предмет">×</button>
+   </div>`
+  ).join('')||'<div class="sub">Пока пусто</div>';
+
+  document.querySelector('#'+side+'Total').textContent=
+   'Итого: '+fmt(arr.reduce((s,x)=>s+val(x),0));
+ }
+
+ const a=give.reduce((s,x)=>s+val(x),0);
+ const b=get.reduce((s,x)=>s+val(x),0);
+ const diff=b-a;
+ const result=document.querySelector('#tradeResult');
+
+ if(!give.length||!get.length){
+  result.textContent='Добавь предметы с обеих сторон, чтобы сравнить стоимость.';
+  result.className='tips';
+ }else{
+  const ratio=a===0?(b===0?1:Infinity):b/a;
+  let label,cls;
+
+  if(ratio>=.95&&ratio<=1.05){
+   label='F — РАВНОЦЕННО';
+   cls='resultfair';
+  }else if(ratio>1.05){
+   label='W — ТВОЙ ВЫИГРЫШ';
+   cls='resultwin';
+  }else{
+   label='L — ТВОЙ ПРОИГРЫШ';
+   cls='resultloss';
+  }
+
+  result.className='tips';
+  result.innerHTML=`
+   <div class="${cls}" style="font-size:20px;margin-bottom:7px">${label}</div>
+   <div>Ты отдаёшь: <b>${fmt(a)}</b></div>
+   <div>Ты получаешь: <b>${fmt(b)}</b></div>
+   <div>Разница: <b>${diff>=0?'+':''}${fmt(diff)}</b></div>
+   <div class="sub" style="margin-top:7px">Оценка только по Value — спрос и реальные предложения тоже важны.</div>
+  `;
+ }
+
+ document.querySelectorAll('[data-remove]').forEach(button=>{
+  button.onclick=()=>{
+   const [side,index]=button.dataset.remove.split(':');
+   (side==='give'?give:get).splice(Number(index),1);
+   tradeRender();
+  };
+ });
 }
 
-async function loadItems(){
- try{
-  const response=await fetch('/api/items',{cache:'no-store'});
-  if(!response.ok)throw new Error('Сервер не ответил');
+document.querySelector('#addGive').onclick=()=>{
+ const x=tradeableItems()[Number(document.querySelector('#giveSelect').value)];
+ if(x)give.push(x);
+ tradeRender();
+};
 
-  const data=await response.json();
-  const serverItems=Array.isArray(data.items)?data.items:[];
+document.querySelector('#addGet').onclick=()=>{
+ const x=tradeableItems()[Number(document.querySelector('#getSelect').value)];
+ if(x)get.push(x);
+ tradeRender();
+};
+
+document.querySelector('#clear').onclick=()=>{
+ give=[];
+ get=[];
+ tradeRender();
+};
+
+function view(v){
+ document.querySelector('#valuesView').classList.toggle('hidden',v!=='values');
+ document.querySelector('#tradesView').classList.toggle('hidden',v!=='trades');
+
+ document.querySelectorAll('[data-view]').forEach(b=>
+  b.classList.toggle('active',b.dataset.view===v)
+ );
+}
+
+document.querySelectorAll('[data-view]').forEach(b=>{
+ b.onclick=()=>view(b.dataset.view);
+});
+
+document.querySelector('#search').oninput=renderCards;
+
+function showLoader(stage='Подключаемся к серверу...'){
+ loadingActive=true;
+ loadingStarted=Date.now();
+
+ document.querySelector('#loader').classList.remove('hide','retry');
+ document.querySelector('#loadererror').textContent='';
+ document.querySelector('#loadingnote').textContent='Получаем данные. Пожалуйста, подожди.';
+
+ setProgress(0,stage);
+ clearInterval(loadingTimer);
+
+ loadingTimer=setInterval(()=>{
+  document.querySelector('#loadseconds').textContent=
+   ((Date.now()-loadingStarted)/1000).toFixed(1)+' сек';
+ },100);
+}
+
+function setProgress(percent,stage){
+ percent=Math.max(0,Math.min(100,Number(percent)||0));
+ document.querySelector('#progressfill').style.width=percent+'%';
+ document.querySelector('#loadpercent').textContent=Math.round(percent)+'%';
+ if(stage)document.querySelector('#loadstage').textContent=stage;
+}
+
+function hideLoader(){
+ loadingActive=false;
+ clearInterval(loadingTimer);
+ clearInterval(pollTimer);
+
+ setProgress(100,'Загрузка завершена!');
+ document.querySelector('#loadingnote').textContent='Предметы готовы!';
+
+ setTimeout(()=>document.querySelector('#loader').classList.add('hide'),450);
+}
+
+function loaderError(message){
+ loadingActive=false;
+ clearInterval(loadingTimer);
+ clearInterval(pollTimer);
+
+ const button=document.querySelector('#refresh');
+ button.disabled=false;
+ button.textContent='↻ Обновить цены';
+
+ document.querySelector('#loaderbox').classList.add('retry');
+ document.querySelector('#loadstage').textContent='Не удалось загрузить данные';
+ document.querySelector('#loadererror').textContent=message;
+ document.querySelector('#loadingnote').textContent='Проверь настройки сервера и попробуй обновить страницу.';
+}
+
+async function getProgress(){
+ const r=await fetch('/api/progress',{cache:'no-store'});
+ if(!r.ok)throw Error('Не удалось получить прогресс');
+ return await r.json();
+}
+
+async function loadItemsAfterRefresh(){
+ try{
+  const r=await fetch('/api/items',{cache:'no-store'});
+  if(!r.ok)throw Error('Не удалось получить предметы');
+
+  const d=await r.json();
+  const serverItems=d.items||[];
+
   const currencyNames=new Set(
    serverItems
     .filter(i=>i.category==='Currencies')
@@ -372,50 +553,145 @@ async function loadItems(){
 
   allItems=[...serverItems,...fallback];
 
-  document.getElementById('totalCount').textContent=allItems.length;
-  document.getElementById('petCount').textContent=
-   allItems.filter(i=>i.category==='Pets').length;
-  document.getElementById('status').textContent=
-   allItems.length?'Онлайн':'Пусто';
+  renderFilters();
+  renderCards();
+  tradeRender();
 
-  document.getElementById('catalogNotice').textContent=
-   'Источник: Data from rblxvalue.com · Последнее обновление: '+
-   (data.updated||'не указано')+
-   '. Валюты показаны как справочные карточки, их стоимость не сравнивается с предметами.';
+  document.querySelector('#status').textContent=
+   `Обновлено · ${allItems.length} предметов`;
 
-  renderItems();
-  renderTradeOptions('give');
-  renderTradeOptions('get');
-  renderTrades();
+  const p=await getProgress();
+  if(p.message&&p.message.startsWith('Ошибка'))console.warn(p.message);
 
- }catch(error){
-  document.getElementById('status').textContent='Нет связи';
-  document.getElementById('itemsGrid').innerHTML=
-   `<div class="empty">Не удалось загрузить каталог.<br>${escapeHtml(error.message)}</div>`;
+  hideLoader();
+
+ }catch(e){
+  loaderError(e.message);
  }
 }
 
-async function refreshData(){
- const button=document.getElementById('refreshBtn');
- button.disabled=true;
- button.textContent='Обновляем…';
+async function pollProgress(){
+ clearInterval(pollTimer);
+
+ pollTimer=setInterval(async()=>{
+  try{
+   const p=await getProgress();
+   setProgress(p.progress||0,p.message||'Загружаем данные...');
+
+   if(!p.running){
+    clearInterval(pollTimer);
+
+    if(String(p.message||'').startsWith('Ошибка')){
+     loaderError(p.message);
+     document.querySelector('#status').textContent='Ошибка обновления';
+     return;
+    }
+
+    await loadItemsAfterRefresh();
+   }
+  }catch(e){}
+ },800);
+}
+
+async function startRefresh(){
+ if(loadingActive)return;
+
+ showLoader('Подключаемся к RBLXValue...');
+
+ document.querySelector('#refresh').disabled=true;
+ document.querySelector('#refresh').textContent='Обновляю…';
+ document.querySelector('#status').textContent='Обновление данных...';
 
  try{
-  const response=await fetch('/api/refresh',{method:'POST'});
-  if(!response.ok)throw new Error('Не удалось запустить обновление');
-  setTimeout(loadItems,1500);
- }catch(error){
-  document.getElementById('status').textContent='Ошибка обновления';
+  const r=await fetch('/api/refresh',{method:'POST'});
+  const d=await r.json();
+
+  if(!r.ok)throw Error(d.message||'Ошибка запуска обновления');
+
+  pollProgress();
+
+ }catch(e){
+  loaderError(e.message);
+  document.querySelector('#status').textContent='Не удалось обновить';
  }finally{
-  setTimeout(()=>{
-   button.disabled=false;
-   button.textContent='↻ Обновить';
-  },1800);
+  document.querySelector('#refresh').disabled=false;
+  document.querySelector('#refresh').textContent='↻ Обновить цены';
  }
 }
 
-loadItems();
-setInterval(loadItems,60000);
+document.querySelector('#refresh').onclick=startRefresh;
+
+async function load(){
+ showLoader('Подключаемся к серверу...');
+
+ try{
+  const r=await fetch('/api/items',{cache:'no-store'});
+  if(!r.ok)throw Error('Сервер не ответил');
+
+  const d=await r.json();
+  const serverItems=d.items||[];
+
+  const currencyNames=new Set(
+   serverItems
+    .filter(i=>i.category==='Currencies')
+    .map(i=>String(i.name||'').toLowerCase())
+  );
+
+  allItems=[
+   ...serverItems,
+   ...currencyFallbacks.filter(c=>!currencyNames.has(c.name.toLowerCase()))
+  ];
+
+  renderFilters();
+  renderCards();
+  tradeRender();
+
+  document.querySelector('#status').textContent=
+   serverItems.length
+    ?`Кэш · ${serverItems.length} предметов`
+    :'Подготавливаем данные...';
+
+  if(serverItems.length){
+   hideLoader();
+  }else{
+   loadingActive=false;
+   await startRefresh();
+  }
+
+ }catch(e){
+  loaderError('Нет связи с сервером. Попробуй обновить страницу.');
+  document.querySelector('#status').textContent='Нет связи с сервером';
+ }
+}
+
+load();
+nextTip();
+
+setInterval(async()=>{
+ try{
+  const r=await fetch('/api/items',{cache:'no-store'});
+  if(!r.ok)return;
+
+  const d=await r.json();
+
+  if(Array.isArray(d.items)&&d.items.length){
+   const names=new Set(
+    d.items
+     .filter(i=>i.category==='Currencies')
+     .map(i=>String(i.name||'').toLowerCase())
+   );
+
+   allItems=[
+    ...d.items,
+    ...currencyFallbacks.filter(c=>!names.has(c.name.toLowerCase()))
+   ];
+
+   renderCards();
+   fillSelects();
+   tradeRender();
+  }
+ }catch(e){}
+},60000);
 </script>
 </body>
 </html>
