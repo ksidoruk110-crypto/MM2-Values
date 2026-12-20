@@ -1,122 +1,60 @@
-
-# -*- coding: utf-8 -*-
-"""
-MM2 VALUES — Pets & Non-Weapon Collectibles
-Каталог питомцев и небоевых коллекционных предметов.
-"""
-
 import os
-import json
 import time
 import threading
 import requests
 
+from datetime import datetime, timezone
 from flask import Flask, jsonify, send_from_directory
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-STATIC_DIR = os.path.join(BASE_DIR, "static")
-CACHE_FILE = os.path.join(BASE_DIR, "mm2_cache.json")
+app = Flask(__name__, static_folder="static")
 
 API_URL = "https://api.rblxvalue.com/v2/items"
 API_KEY = os.environ.get("MM2_API_KEY", "").strip()
 
-os.makedirs(STATIC_DIR, exist_ok=True)
-
-app = Flask(__name__, static_folder=STATIC_DIR)
-
-session = requests.Session()
-session.headers.update({
-    "User-Agent": "MM2-Values-Website/1.0"
-})
-
-if API_KEY:
-    session.headers["X-Api-Key"] = API_KEY
-
-items = []
-data_lock = threading.Lock()
-refresh_lock = threading.Lock()
-
-progress = {
-    "running": False,
-    "percent": 0,
-    "message": "Ожидание",
-    "loaded": 0,
-    "total": 0,
+CACHE = {
+    "items": [],
     "updated": None
 }
 
-
-def set_progress(percent, message, loaded=0, total=0):
-    progress.update({
-        "percent": percent,
-        "message": message,
-        "loaded": loaded,
-        "total": total
-    })
+LOCK = threading.Lock()
+LAST_REFRESH = 0
+CACHE_SECONDS = 60 * 30
 
 
-def load_cache():
-    global items
+def get_api_items(category):
+    """Получает одну категорию предметов."""
 
-    if not os.path.exists(CACHE_FILE):
-        return
+    if not API_KEY:
+        raise RuntimeError(
+            "Не задан MM2_API_KEY в настройках Render."
+        )
 
-    try:
-        with open(CACHE_FILE, "r", encoding="utf-8") as file:
-            cache = json.load(file)
-
-        if cache.get("version") != 1:
-            return
-
-        with data_lock:
-            items = cache.get("items", [])
-
-        progress["updated"] = cache.get("updated")
-        print("Кэш загружен:", len(items), "предметов")
-
-    except Exception as error:
-        print("Ошибка кэша:", error)
-
-
-def save_cache():
-    with data_lock:
-        snapshot = list(items)
-
-    payload = {
-        "version": 1,
-        "updated": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "items": snapshot
+    headers = {
+        "X-Api-Key": API_KEY
     }
 
-    temporary = CACHE_FILE + ".tmp"
-
-    with open(temporary, "w", encoding="utf-8") as file:
-        json.dump(payload, file, ensure_ascii=False, indent=2)
-
-    os.replace(temporary, CACHE_FILE)
-    progress["updated"] = payload["updated"]
-
-
-def get_category_items(category):
     result = []
     offset = 0
     limit = 100
 
     while True:
-        response = session.get(
+        params = {
+            "category": category,
+            "limit": limit,
+            "offset": offset
+        }
+
+        response = requests.get(
             API_URL,
-            params={
-                "category": category,
-                "limit": limit,
-                "offset": offset
-            },
+            headers=headers,
+            params=params,
             timeout=25
         )
+
         response.raise_for_status()
-
         data = response.json()
-        batch = data.get("items", [])
 
+        batch = data.get("items", [])
         result.extend(batch)
 
         if len(batch) < limit:
@@ -124,178 +62,130 @@ def get_category_items(category):
 
         offset += limit
 
-        if offset >= 1000:
+        if offset >= int(data.get("total", 0)):
             break
 
     return result
 
 
-def normalize_item(source):
-    item_type = str(source.get("type") or "").strip().lower()
+def convert_item(item):
+    """Приводит предмет к формату сайта."""
 
-    # Не добавляем оружие и предметы оружейных категорий.
-    if item_type not in ("pet", "pets", "misc"):
+    item_type = str(item.get("type") or "").lower()
+    source_category = str(item.get("category") or "").lower()
+
+    if item_type == "pet" or source_category == "pets":
+        category = "Pets"
+    elif item_type == "misc" or source_category == "misc":
+        category = "Other"
+    else:
         return None
 
-    name = str(source.get("name") or "").strip()
-
-    if not name:
-        return None
-
-    rarity = str(source.get("category") or "Unknown").strip()
+    value = item.get("value")
+    demand = item.get("demand")
+    rarity_score = item.get("rarity")
 
     return {
-        "id": str(source.get("id") or source.get("slug") or name),
-        "name": name,
-        "category": "Pets" if item_type in ("pet", "pets") else "Other",
-        "rarity": rarity.title(),
-        "value": source.get("value"),
-        "value_text": str(source.get("value") or "Не указано"),
-        "demand": source.get("demand"),
-        "trend": source.get("stability") or "Не указано",
-        "image": source.get("image_url"),
-        "detail_url": source.get("fandom_url")
+        "id": str(item.get("id") or item.get("slug") or item.get("name")),
+        "name": item.get("name") or "Unknown",
+        "category": category,
+
+        # Числовая оценка редкости из источника.
+        "rarity": (
+            f"Rarity {rarity_score}/10"
+            if rarity_score is not None
+            else "Не указана"
+        ),
+
+        "value": value,
+        "demand": demand,
+        "trend": item.get("stability") or "Не указано",
+
+        # Настоящая ссылка на изображение предмета.
+        "image": item.get("image_url"),
+
+        "updated": item.get("last_updated")
     }
 
 
-def refresh_data():
-    global items
+def refresh_items(force=False):
+    global LAST_REFRESH
 
-    if not refresh_lock.acquire(blocking=False):
-        return
+    with LOCK:
+        now = time.time()
 
-    progress["running"] = True
+        if not force and now - LAST_REFRESH < CACHE_SECONDS:
+            return
 
-    try:
-        set_progress(5, "Подключаемся к источнику...")
+        pets = get_api_items("pets")
+        misc = get_api_items("misc")
 
-        if not API_KEY:
-            raise RuntimeError(
-                "Не задан MM2_API_KEY. Добавь API-ключ в настройки сервера."
-            )
+        converted = []
 
-        collected = []
+        for raw_item in pets + misc:
+            item = convert_item(raw_item)
 
-        # Запрашиваем только питомцев и miscellaneous.
-        categories = ["pets", "misc"]
+            if item:
+                converted.append(item)
 
-        for index, category in enumerate(categories):
-            set_progress(
-                10 + index * 35,
-                "Загружаем категорию: " + category
-            )
-
-            source_items = get_category_items(category)
-
-            for source in source_items:
-                normalized = normalize_item(source)
-
-                if normalized:
-                    collected.append(normalized)
-
-        # Убираем повторения.
-        unique = {}
-
-        for item in collected:
-            unique[item["id"]] = item
-
-        collected = list(unique.values())
-
-        collected.sort(
-            key=lambda item: (
-                item["value"] is None,
-                -(float(item["value"] or 0))
-            )
+        converted.sort(
+            key=lambda x: float(x["value"] or 0),
+            reverse=True
         )
 
-        set_progress(
-            85,
-            "Сохраняем каталог...",
-            len(collected),
-            len(collected)
-        )
+        CACHE["items"] = converted
+        CACHE["updated"] = datetime.now(
+            timezone.utc
+        ).isoformat()
 
-        with data_lock:
-            items = collected
-
-        save_cache()
-
-        set_progress(
-            100,
-            "Каталог обновлён!",
-            len(collected),
-            len(collected)
-        )
-
-        print("Обновлено предметов:", len(collected))
-
-    except Exception as error:
-        print("Ошибка обновления:", error)
-        set_progress(
-            progress["percent"],
-            "Ошибка: " + str(error)[:180],
-            progress["loaded"],
-            progress["total"]
-        )
-
-    finally:
-        progress["running"] = False
-        refresh_lock.release()
+        LAST_REFRESH = now
 
 
 @app.route("/")
 def index():
-    return send_from_directory(STATIC_DIR, "index.html")
+    return send_from_directory("static", "index.html")
 
 
 @app.route("/api/items")
 def api_items():
-    with data_lock:
-        snapshot = list(items)
+    try:
+        if not CACHE["items"]:
+            refresh_items(force=True)
 
-    return jsonify({
-        "items": snapshot,
-        "count": len(snapshot),
-        "updated": progress["updated"]
-    })
+        return jsonify({
+            "items": CACHE["items"],
+            "updated": CACHE["updated"],
+            "credit": "Data from rblxvalue.com"
+        })
 
-
-@app.route("/api/progress")
-def api_progress():
-    return jsonify(dict(progress))
-
-
-@app.route("/api/status")
-def api_status():
-    return jsonify({
-        "count": len(items),
-        "running": progress["running"],
-        "updated": progress["updated"]
-    })
+    except Exception as error:
+        return jsonify({
+            "items": CACHE["items"],
+            "updated": CACHE["updated"],
+            "error": str(error)
+        }), 500
 
 
-@app.route("/api/refresh", methods=["GET", "POST"])
+@app.route("/api/refresh", methods=["POST"])
 def api_refresh():
-    if not progress["running"]:
-        threading.Thread(
-            target=refresh_data,
-            daemon=True
-        ).start()
+    try:
+        refresh_items(force=True)
 
-    return jsonify({"started": True})
+        return jsonify({
+            "success": True,
+            "count": len(CACHE["items"]),
+            "updated": CACHE["updated"]
+        })
+
+    except Exception as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 500
 
 
 if __name__ == "__main__":
-    load_cache()
-
-    if not items:
-        threading.Thread(
-            target=refresh_data,
-            daemon=True
-        ).start()
-
     app.run(
         host="0.0.0.0",
-        port=int(os.environ.get("PORT", 5000)),
-        debug=False
+        port=int(os.environ.get("PORT", 10000))
     )
